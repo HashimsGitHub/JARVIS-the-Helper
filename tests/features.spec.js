@@ -47,3 +47,87 @@ test('grocery list', async ({ page, expectedStatuses }) => {
   await page.reload();
   await expect(page.getByText('Your grocery list is empty.')).toBeVisible();
 });
+
+test('appointments and calendar', async ({ page }) => {
+  const field = (label) => page.getByLabel(label, { exact: true });
+  const day = (date) => page.locator(`[data-date="${date}"]`);
+  const now = await page.evaluate(() => new Date().toLocaleDateString('en-CA'));
+  const nextMonth = await page.evaluate(() => {
+    const date = new Date();
+    return new Date(date.getFullYear(), date.getMonth() + 1, 15).toLocaleDateString('en-CA');
+  });
+  const add = async (title, time) => {
+    await button(page, 'Add appointment').click();
+    await field('Title').fill(title);
+    await field('Time').fill(time);
+    await button(page, 'Save').click();
+    await expect(row(page, title)).toBeVisible();
+  };
+
+  await openTab(page, 'Calendar');
+  await expect(day(now)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.dot')).toHaveCount(0);
+
+  await button(page, 'Add appointment').click();
+  await expect(field('Date')).toHaveValue(now);
+  await field('Title').fill('Dentist');
+  await field('Time').fill('14:30');
+  await field('Location').fill('High Street');
+  await field('Notes').fill('Bring the card');
+  await button(page, 'Save').click();
+  await expect(row(page, 'Dentist')).toContainText('14:30 · High Street');
+  await expect(row(page, 'Dentist')).toContainText('Bring the card');
+  await add('Breakfast club', '08:00');
+  await expect(page.getByRole('listitem').first()).toContainText('Breakfast club');
+  await expect(day(now).locator('.dot')).toHaveCount(1);
+
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await day(nextMonth).click();
+  await add('Vet visit', '10:00');
+  await expect(day(nextMonth).locator('.dot')).toHaveCount(1);
+  await expect(row(page, 'Dentist')).toHaveCount(0);
+
+  await row(page, 'Vet visit').getByRole('button').click();
+  await field('Title').fill('Vet check-up');
+  await button(page, 'Save').click();
+  await page.reload();
+  await expect(row(page, 'Dentist')).toBeVisible();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await day(nextMonth).click();
+  await row(page, 'Vet check-up').getByRole('button').click();
+  await button(page, 'Delete').click();
+  await expect(page.getByText('Nothing booked on this day.')).toBeVisible();
+  await expect(day(nextMonth).locator('.dot')).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await expect(day(nextMonth).locator('.dot')).toHaveCount(0);
+});
+
+test('tasks', async ({ page }) => {
+  await openTab(page, 'Tasks');
+  await expect(page.getByText('No tasks yet.')).toBeVisible();
+
+  await button(page, 'Add task').click();
+  await page.getByLabel('Title').fill('Water the plants');
+  await button(page, 'Save').click();
+  await expect(row(page, 'Water the plants')).toContainText('No due date');
+
+  await row(page, 'Water').getByRole('button').click();
+  await page.getByLabel('Title').fill('Water the garden');
+  await page.getByLabel('Due date (optional)').fill('2020-01-31');
+  await button(page, 'Save').click();
+  await expect(row(page, 'Water the garden')).toContainText('Overdue');
+
+  await page.getByLabel('Done: Water the garden').check();
+  await expect(row(page, 'Water the garden')).toHaveClass(/done/);
+  await page.reload();
+  await expect(page.getByLabel('Done: Water the garden')).toBeChecked();
+  await page.getByLabel('Done: Water the garden').uncheck();
+  await expect(row(page, 'Water the garden')).not.toHaveClass(/done/);
+
+  await row(page, 'Water').getByRole('button').click();
+  await button(page, 'Delete').click();
+  await expect(page.getByText('No tasks yet.')).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('No tasks yet.')).toBeVisible();
+});
