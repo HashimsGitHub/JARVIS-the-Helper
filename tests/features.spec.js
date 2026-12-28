@@ -27,6 +27,7 @@ test('grocery list', async ({ page, expectedStatuses }) => {
   await row(page, 'Milk').getByRole('button').click();
   await page.getByLabel('Item').fill('Oat milk');
   await button(page, 'Save').click();
+  await expect(row(page, 'Oat milk')).toBeVisible(); // saved before reloading
   await page.reload();
   await expect(row(page, 'Oat milk')).toBeVisible();
 
@@ -109,6 +110,7 @@ test('appointments and calendar', async ({ page }) => {
   await row(page, 'Vet visit').getByRole('button').click();
   await field('Title').fill('Vet check-up');
   await button(page, 'Save').click();
+  await expect(row(page, 'Vet check-up')).toBeVisible();
   await page.reload();
   await expect(row(page, 'Dentist')).toBeVisible();
   await page.getByRole('button', { name: 'Next month' }).click();
@@ -184,12 +186,14 @@ test('medicine cabinet', async ({ page }) => {
   await row(page, 'Fine later').getByRole('button').click();
   await page.getByLabel('Notes').fill('Keep in the fridge');
   await button(page, 'Save').click();
+  await expect(row(page, 'Fine later')).toContainText('Keep in the fridge');
   await page.reload();
   await expect(row(page, 'Fine later')).toContainText('Keep in the fridge');
 
   await row(page, 'Long gone').getByRole('button').click();
   await button(page, 'Delete').click();
-  await expect(row(page, 'Long gone')).toHaveCount(0);
+  await expect(rows).toHaveCount(3);
   await page.reload();
   await expect(rows).toHaveCount(3);
+  await expect(row(page, 'Long gone')).toHaveCount(0);
 });
