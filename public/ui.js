@@ -42,7 +42,19 @@ export const formatDate = (iso, options = { weekday: 'short', day: 'numeric', mo
 
 export const tag = (label, tone) => h('span', { class: `tag tag-${tone}`, text: label });
 export const emptyState = (message) => h('p', { class: 'card empty', text: message });
-export const button = (label, onclick, style = '') => h('button', { type: 'button', class: `button ${style}`, onclick, text: label });
+export const button = (label, onclick, style = '') =>
+  h('button', {
+    type: 'button',
+    class: `button ${style}`,
+    onclick: async () => {
+      try {
+        await onclick();
+      } catch (error) {
+        alert(error.message);
+      }
+    },
+    text: label,
+  });
 
 /** One line of a list: optional tick box, then a large button that opens the item. */
 export function itemRow({ title, details = [], tags = [], done = false, check, onOpen }) {
@@ -138,9 +150,10 @@ export function showForm({ view, actions }, { title, intro, fields, submit = 'Sa
 }
 
 /** The add / edit / delete form used by every feature. `path` is the feature's API path. */
-export function editRecord(context, { path, noun, record, fields }) {
+export function editRecord(context, { path, noun, record, fields, onSaved }) {
   const send = async (url, method, body) => {
     await api(url, { method, body });
+    if (body) onSaved?.(body);
     context.rerender();
   };
   showForm(context, {
