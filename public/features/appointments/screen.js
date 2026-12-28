@@ -56,7 +56,7 @@ export default {
             class: iso === now ? 'day is-today' : 'day',
             'data-date': iso,
             'aria-pressed': String(iso === selected),
-            'aria-label': formatDate(iso, { day: 'numeric', month: 'long' }) + (count ? `, ${count} appointments` : ''),
+            'aria-label': formatDate(iso, { day: 'numeric', month: 'long' }) + (count ? `, ${count} appointment${count > 1 ? 's' : ''}` : ''),
             onclick: () => {
               selected = iso;
               draw();

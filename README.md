@@ -53,6 +53,9 @@ This is only needed once. After that, pushing to `main` deploys.
    rm "$file"
    ```
 
+5. Put the address that was printed into `LIVE_URL` in `playwright.config.js` and at the top of this
+   file, then commit and push those changes together with `wrangler.jsonc`.
+
 Do not change `PIN_PEPPER` later: every PIN is checked against it, so nobody could log in any more.
 
 ## Automatic deployment (Workers Builds)

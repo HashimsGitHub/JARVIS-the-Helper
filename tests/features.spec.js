@@ -48,6 +48,25 @@ test('grocery list', async ({ page, expectedStatuses }) => {
   await expect(page.getByText('Your grocery list is empty.')).toBeVisible();
 });
 
+test.describe('on a slow connection', () => {
+  test.use({ serviceWorkers: 'block' }); // so the test can delay requests
+
+  test('Save stays off until the list is back, so a second tap cannot add a duplicate', async ({ page }) => {
+    await openTab(page, 'Grocery');
+    await button(page, 'Add item').click();
+    await page.getByLabel('Item').fill('Rice');
+    await page.route('**/api/grocery', async (route) => {
+      if (route.request().method() === 'GET') await new Promise((resolve) => setTimeout(resolve, 2000));
+      await route.continue();
+    });
+    const saved = page.waitForResponse((response) => response.request().method() === 'POST');
+    await button(page, 'Save').click();
+    await saved;
+    await expect(button(page, 'Save')).toBeDisabled({ timeout: 1000 });
+    await expect(row(page, 'Rice')).toHaveCount(1);
+  });
+});
+
 test('appointments and calendar', async ({ page }) => {
   const field = (label) => page.getByLabel(label, { exact: true });
   const day = (date) => page.locator(`[data-date="${date}"]`);

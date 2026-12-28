@@ -154,7 +154,7 @@ export function editRecord(context, { path, noun, record, fields, onSaved }) {
   const send = async (url, method, body) => {
     await api(url, { method, body });
     if (body) onSaved?.(body);
-    context.rerender();
+    await context.rerender(); // keeps the buttons off until the new list is showing
   };
   showForm(context, {
     title: record ? `Edit ${noun}` : `Add ${noun}`,
