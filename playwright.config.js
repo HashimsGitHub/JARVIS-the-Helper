@@ -1,10 +1,12 @@
-// `npm run test:live` tests the deployed app; `npm test` tests a local `wrangler dev`.
+// `npm test` tests a local `wrangler dev`. `npm run test:live` tests a deployed app:
+//   LIVE_URL=https://your-app.workers.dev npm run test:live
 // SLOWMO=400 slows every step down, for watching with --headed.
 import { defineConfig, devices } from '@playwright/test';
 
 const slowMo = Number(process.env.SLOWMO) || 0;
-const LIVE_URL = process.env.LIVE_URL || 'https://jarvis-the-helper.hashim-hilal-0eb.workers.dev';
-const baseURL = process.env.BASE_URL || LIVE_URL;
+// No default live address, so that a copy of this project never tests someone else's app by accident.
+const baseURL = process.env.BASE_URL || process.env.LIVE_URL;
+if (!baseURL) throw new Error('Set LIVE_URL to your own app address: LIVE_URL=https://… npm run test:live');
 const local = new URL(baseURL).hostname === 'localhost';
 
 // Locally, give each run its own pretend IP address so the per-IP limits do not carry over between runs.

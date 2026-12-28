@@ -3,12 +3,112 @@
 A mobile web app (PWA) that helps you keep on top of household chores: a grocery list, appointments,
 tasks and a medicine cabinet, with a summary of today on the Home screen.
 
-**Live app:** https://jarvis-the-helper.hashim-hilal-0eb.workers.dev
+This repository is a template: you can run your own copy on your own GitHub and Cloudflare accounts.
+
+## Deploy your own copy
+
+You need a free [GitHub](https://github.com) account and a free
+[Cloudflare](https://dash.cloudflare.com/sign-up) account. You do **not** need to edit any files.
+
+If you use GitHub Copilot, you can also open Copilot Chat in your Codespace and ask
+*"Help me deploy this app to Cloudflare"*. It follows the steps below with you.
+
+### Step 1: Make your own repository
+
+At the top of this repository on GitHub, click **Use this template** → **Create a new repository**.
+
+### Step 2: Get your Cloudflare account ready
+
+1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com) and confirm your email address.
+2. In the dashboard, open **Workers & Pages**. If it asks you to choose a `workers.dev` subdomain,
+   choose one. It becomes part of your app's address.
+
+### Step 3: Deploy from a Codespace
+
+In **your** repository, click **Code** → **Codespaces** → **Create codespace on main**. In the
+terminal, run:
+
+```sh
+npm install
+npx wrangler login --device
+npm run deploy
+```
+
+At the sign-in step, open the link it shows, check the code matches and click **Allow**.
+
+`npm run deploy` creates your database, creates its tables, creates a secret called `PIN_PEPPER` and
+publishes the app. At the end it prints your address, like
+`https://jarvis-the-helper.your-subdomain.workers.dev`. That is your app. Open it and create an account.
+
+### Step 4: Deploy automatically on every push
+
+These steps are done in the Cloudflare dashboard.
+
+**Connect your repository**
+
+1. Go to **Workers & Pages** → **jarvis-the-helper** → **Settings** → **Build** → **Connect**.
+2. Sign in to GitHub if asked, allow Cloudflare to see your repository, and select it.
+3. Use these settings, then save:
+
+| Setting | Value |
+| --- | --- |
+| Git branch | `main` |
+| Build command | leave empty |
+| **Deploy command** | **`npm run deploy`** (not the suggested `npx wrangler deploy`) |
+| Root directory | `/` |
+| Builds for non-production branches | off |
+
+You do not need to add any build variables or secrets.
+
+**Let the build change your database**
+
+The token Cloudflare creates for builds is not allowed to use D1 databases, so add that permission:
+
+1. On the same **Build** settings page, note the name of the **API token**.
+2. Click your profile icon → **My Profile** → **API Tokens**.
+3. Find that token, click its **⋯** menu → **Edit**.
+4. Under **Permissions**, click **+ Add more** and choose **Account** → **D1** → **Edit**.
+5. Click **Continue to summary** → **Update token**.
+
+**Check that it works**
+
+Make a small change (for example in `public/styles.css`), commit it and push to `main`. In
+**Workers & Pages** → **jarvis-the-helper** → **Deployments** → **View build history**, the newest
+build should succeed, and your change should appear in the app.
+
+### If something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| `could not determine executable to run` | The deploy command says `npx run deploy`. Change it to `npm run deploy`. |
+| `Authentication error` or `not authorized` in a build | Add **D1 → Edit** to the build token (Step 4). |
+| `required secrets have not been set` | The deploy command is not `npm run deploy`. |
+| The build says the Worker name does not match | Name the Worker `jarvis-the-helper`, or change `name` in `wrangler.jsonc` to match. |
+| `More than one account available` | Run `export CLOUDFLARE_ACCOUNT_ID=your-account-id` (shown in **Workers & Pages**), then deploy again. |
+| The sign-in code expired | Run `npx wrangler login --device` again. |
+
+To see why a build failed, open it in **View build history** and read the last lines of its log.
+
+### About `PIN_PEPPER`
+
+It is a secret that every PIN is checked against. `npm run deploy` creates it once and then leaves it
+alone. **Do not change or delete it**, or nobody can log in. If it is lost after accounts exist, the
+deploy stops and says so. You can set a new one with
+`openssl rand -hex 32 | npx wrangler secret put PIN_PEPPER`, but existing PINs will no longer work.
+
+### Removing your copy
+
+This deletes the app and **all its data**:
+
+```sh
+npx wrangler delete
+npx wrangler d1 delete jarvis-home
+```
 
 ## Install it on your phone
 
-- **Android (Chrome):** open the live link, then menu ⋮ → **Install app** (or **Add to Home screen**).
-- **iPhone (Safari):** open the live link, then **Share** → **Add to Home Screen**.
+- **Android (Chrome):** open your app's address, then menu ⋮ → **Install app** (or **Add to Home screen**).
+- **iPhone (Safari):** open your app's address, then **Share** → **Add to Home Screen**.
 
 A forgotten PIN cannot be recovered: there is no email or phone number to reset it with.
 
@@ -20,11 +120,12 @@ A forgotten PIN cannot be recovered: there is no email or phone number to reset 
 | `public/` | The app itself (plain HTML, CSS and JavaScript), served as Static Assets |
 | `public/features/` | One folder per feature, plus `config.js`, the list of enabled features |
 | `migrations/` | SQL files that create the D1 database tables |
+| `scripts/deploy.js` | What `npm run deploy` does |
 | `tests/` | Playwright tests |
 
 ## Set up for development
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer (a Codespace has it).
 
 ```sh
 npm install
@@ -35,61 +136,19 @@ npm run dev        # http://localhost:8787
 `npm run dev` creates `.dev.vars` (a random local `PIN_PEPPER`, never committed) and applies the
 database migrations to a local copy. Restart it after adding a migration.
 
-## Deploy for the first time
-
-This has been done for the live app. It is only needed again for a new Cloudflare account.
-
-1. Sign in with `npx wrangler login --device`. (Or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
-   the token comes from the **Edit Cloudflare Workers** template, plus **Account → D1 → Edit**.)
-2. Create the database: `npx wrangler d1 create jarvis-home`, and copy its name and `database_id` into
-   `wrangler.jsonc`.
-3. Create the tables: `npx wrangler d1 migrations apply DB --remote`
-4. Deploy together with a new random `PIN_PEPPER` secret (it is never shown or saved):
-
-   ```sh
-   file=$(mktemp)
-   node -e "console.log('PIN_PEPPER=' + require('node:crypto').randomBytes(32).toString('hex'))" > "$file"
-   npx wrangler deploy --secrets-file "$file"
-   rm "$file"
-   ```
-
-5. Put the address that was printed into `LIVE_URL` in `playwright.config.js` and at the top of this
-   file, then commit and push those changes together with `wrangler.jsonc`.
-
-Do not change `PIN_PEPPER` later: every PIN is checked against it, so nobody could log in any more.
-
-## Automatic deployment (Workers Builds)
-
-In the Cloudflare dashboard: **Workers & Pages** → **jarvis-the-helper** → **Settings** → **Build** →
-**Connect**, then choose this repository and use:
-
-| Setting | Value |
-| --- | --- |
-| Git branch | `main` |
-| Build command | leave empty |
-| Deploy command | `npm run deploy` |
-| Root directory | `/` |
-| Builds for non-production branches | off |
-
-`npm run deploy` applies new migrations and then deploys. The token that Workers Builds creates for
-itself **cannot** change D1, so add **Account → D1 → Edit** to it: **My Profile** → **API Tokens** →
-the build token → **Edit**. Without it the build stops at the migration step and the old version
-stays live.
-
 ## Testing
 
 ```sh
-npm test           # against a local copy (starts it if needed)
-npm run test:live  # against the live site, on Android and iPhone profiles
+npm test                                                             # against a local copy
+LIVE_URL=https://jarvis-the-helper.your-subdomain.workers.dev npm run test:live   # against your live app
 ```
 
-To test another address: `LIVE_URL=https://example.workers.dev npm run test:live`.
-
-The tests only create accounts named `test_<timestamp>` and delete them afterwards. Screenshots of
-every screen are saved in `screenshots/`. The per-IP rate limits are only tested locally, because
-testing them live would block your own connection. The site allows 30 registrations per hour and 30
-failed log-ins per 15 minutes from one address, so **wait 15 minutes between live runs**, or they
-fail with "Too many attempts". Server-only tests (tagged `@api`) run on the Android profile only.
+The live tests run on Android and iPhone profiles. They only create accounts named `test_<timestamp>`
+and delete them afterwards. Screenshots of every screen are saved in `screenshots/`. The per-IP rate
+limits are only tested locally, because testing them live would block your own connection. The site
+allows 30 registrations per hour and 30 failed log-ins per 15 minutes from one address, so **leave an
+hour between full live runs**, or they may fail with "Too many attempts". Server-only tests (tagged
+`@api`) run on the Android profile only.
 
 ## Changing features
 

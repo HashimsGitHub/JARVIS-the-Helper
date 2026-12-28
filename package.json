@@ -5,14 +5,13 @@
   "scripts": {
     "test": "BASE_URL=http://localhost:8787 playwright test",
     "dev": "node scripts/dev-vars.js && wrangler d1 migrations apply DB --local && wrangler dev --port 8787",
-    "deploy": "wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy": "node scripts/deploy.js",
     "test:live": "playwright test"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/HashimsGitHub/JARVIS-the-Helper.git"
   },
-  "license": "UNLICENSED",
   "type": "module",
   "bugs": {
     "url": "https://github.com/HashimsGitHub/JARVIS-the-Helper/issues"

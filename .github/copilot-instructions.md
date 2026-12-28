@@ -3,6 +3,10 @@
 A Progressive Web App that helps people manage household chores.
 Keep it simple: small codebase, few dependencies, no features that were not asked for.
 
+The app is already built. To deploy a copy of it, follow
+[the deploy-to-cloudflare skill](skills/deploy-to-cloudflare/SKILL.md). The requirements below apply
+to any change.
+
 ## How to work
 - Work in phases: (1) setup and first deploy, (2) accounts, (3) one feature at a time, (4) PWA, (5) testing on the live site.
 - Test and commit after each phase. Run commands and fix errors yourself.

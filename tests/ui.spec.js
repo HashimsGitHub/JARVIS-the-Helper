@@ -1,5 +1,5 @@
 // Layout checks on every screen, plus a screenshot of each one in screenshots/<device>/.
-import { expect, logIn, test } from './helpers.js';
+import { expect, logIn, screenshot, test } from './helpers.js';
 
 const day = (offset) => new Date(Date.now() + offset * 86_400_000).toLocaleDateString('en-CA');
 
@@ -62,12 +62,12 @@ for (const [size, viewport] of [
   ['430px', { width: 430, height: 932 }],
   ['desktop', { width: 1280, height: 800 }],
 ]) {
-  test(`every screen fits and every bottom button works (${size})`, async ({ page, user: account }, testInfo) => {
+  test(`every screen fits and every bottom button works (${size})`, async ({ page, user: account, consoleCheck }, testInfo) => {
     if (viewport) await page.setViewportSize(viewport);
     const nav = page.getByRole('navigation').getByRole('link');
     const shot = async (name) => {
       await checkLayout(page, name);
-      await page.screenshot({ path: `screenshots/${testInfo.project.name}/${size}/${name}.png` });
+      await screenshot(page, consoleCheck, `screenshots/${testInfo.project.name}/${size}/${name}.png`);
     };
 
     await page.goto('/');

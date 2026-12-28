@@ -96,6 +96,16 @@ export const test = base.extend({
   },
 });
 
+/** `errors` is the `consoleCheck` fixture. */
+export async function screenshot(page, errors, path) {
+  const before = errors.length;
+  await page.screenshot({ path });
+  await page.evaluate(() => 0); // let any message from the screenshot arrive
+  // To take a screenshot in WebKit, Playwright adds a stylesheet, which the app's security policy blocks.
+  const fromScreenshot = errors.splice(before).filter((text) => !text.startsWith('Refused to apply a stylesheet'));
+  errors.push(...fromScreenshot);
+}
+
 export async function fillLogin(page, name, pin) {
   await page.getByLabel('Username').fill(name);
   await page.getByLabel('4-digit PIN').fill(pin);
