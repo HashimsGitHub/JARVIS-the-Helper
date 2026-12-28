@@ -1,7 +1,7 @@
 // `npm run test:live` tests the deployed app; `npm test` tests a local `wrangler dev`.
 import { defineConfig, devices } from '@playwright/test';
 
-const LIVE_URL = 'https://jarvis-the-helper.example.workers.dev';
+const LIVE_URL = process.env.LIVE_URL || 'https://jarvis-the-helper.example.workers.dev';
 const baseURL = process.env.BASE_URL || LIVE_URL;
 const local = new URL(baseURL).hostname === 'localhost';
 
