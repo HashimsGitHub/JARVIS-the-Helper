@@ -5,89 +5,130 @@ tasks and a medicine cabinet, with a summary of today on the Home screen.
 
 This repository is a template: you can run your own copy on your own GitHub and Cloudflare accounts.
 
-## Deploy your own copy
+## Launch your own copy (students start here)
 
-You need a free [GitHub](https://github.com) account and a free
-[Cloudflare](https://dash.cloudflare.com/sign-up) account. You do **not** need to edit any files.
+It takes about 20 minutes. You need two free accounts, [GitHub](https://github.com) and
+[Cloudflare](https://dash.cloudflare.com/sign-up). **You do not need to edit any files, create an API
+token or set up a database yourself.**
 
-If you use GitHub Copilot, you can also open Copilot Chat in your Codespace and ask
-*"Help me deploy this app to Cloudflare"*. It follows the steps below with you.
+Do steps 1 to 3, then choose **Option A** (GitHub Copilot guides you) or **Option B** (by hand).
 
 ### Step 1: Make your own repository
 
-At the top of this repository on GitHub, click **Use this template** → **Create a new repository**.
+1. At the top of this repository on GitHub, click **Use this template** → **Create a new repository**.
+   (If there is no such button, click **Fork**.)
+2. Give it a name and click **Create repository**.
 
-### Step 2: Get your Cloudflare account ready
+✅ The page address now starts with **your** GitHub username.
 
-1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com) and confirm your email address.
-2. In the dashboard, open **Workers & Pages**. If it asks you to choose a `workers.dev` subdomain,
-   choose one. It becomes part of your app's address.
+### Step 2: Set up Cloudflare
 
-### Step 3: Deploy from a Codespace
+1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
+2. Open the email from Cloudflare and **click the link to confirm your address**. Deploying fails without this.
+3. In the dashboard, click **Workers & Pages**. If it asks for a `workers.dev` subdomain, choose one.
+   It becomes part of your app's address.
 
-In **your** repository, click **Code** → **Codespaces** → **Create codespace on main**. In the
-terminal, run:
+### Step 3: Open a Codespace
+
+In **your** repository, click **Code** → **Codespaces** → **Create codespace on main**. Wait until
+the editor and its terminal appear.
+
+### Option A: Let GitHub Copilot do it (recommended)
+
+1. Open **Copilot Chat** (the chat icon at the top of the editor) and choose **Agent** mode.
+2. Type `/deploy-to-cloudflare` and press Enter.
+3. When Copilot asks to run a command, read it and click **Allow**.
+4. Follow what it tells you. It stops when you need to click something in your browser.
+
+Copilot follows [the deploy skill](.github/skills/deploy-to-cloudflare/SKILL.md). If `/deploy-to-cloudflare`
+is not offered, type: *"Read .github/skills/deploy-to-cloudflare/SKILL.md and follow it."*
+
+### Option B: Do it yourself
+
+#### Step 4: Sign in to Cloudflare
+
+In the Codespace terminal, run:
 
 ```sh
 npm install
-npx wrangler login --device
+npx wrangler login --device --browser=false
+```
+
+Open the web address it shows, enter the code, and click **Allow**. You have 5 minutes.
+
+✅ The terminal says `Successfully logged in`.
+
+#### Step 5: Deploy
+
+```sh
 npm run deploy
 ```
 
-At the sign-in step, open the link it shows, check the code matches and click **Allow**.
+This creates your database and its tables, creates a secret called `PIN_PEPPER`, and publishes the app.
 
-`npm run deploy` creates your database, creates its tables, creates a secret called `PIN_PEPPER` and
-publishes the app. At the end it prints your address, like
-`https://jarvis-the-helper.your-subdomain.workers.dev`. That is your app. Open it and create an account.
+✅ Near the end you see your address, like `https://jarvis-the-helper.your-subdomain.workers.dev`.
+Open it and create an account. A brand-new address can take a few minutes to start working.
 
-### Step 4: Deploy automatically on every push
+#### Step 6: Deploy automatically when you push
 
-These steps are done in the Cloudflare dashboard.
-
-**Connect your repository**
+**A. Connect your repository** (in the Cloudflare dashboard)
 
 1. Go to **Workers & Pages** → **jarvis-the-helper** → **Settings** → **Build** → **Connect**.
-2. Sign in to GitHub if asked, allow Cloudflare to see your repository, and select it.
+2. Choose GitHub, allow Cloudflare to see your repository, and select it.
 3. Use these settings, then save:
 
 | Setting | Value |
 | --- | --- |
 | Git branch | `main` |
 | Build command | leave empty |
-| **Deploy command** | **`npm run deploy`** (not the suggested `npx wrangler deploy`) |
+| **Deploy command** | **`npm run deploy`** (replace `npx wrangler deploy`; note it is `npm`, not `npx`) |
 | Root directory | `/` |
 | Builds for non-production branches | off |
 
 You do not need to add any build variables or secrets.
 
-**Let the build change your database**
+**B. Let the build use your database** (without this, builds fail)
 
-The token Cloudflare creates for builds is not allowed to use D1 databases, so add that permission:
-
-1. On the same **Build** settings page, note the name of the **API token**.
+1. On the same **Build** settings, note the name of the **API token**.
 2. Click your profile icon → **My Profile** → **API Tokens**.
-3. Find that token, click its **⋯** menu → **Edit**.
+3. Find that token, click **⋯** → **Edit**.
 4. Under **Permissions**, click **+ Add more** and choose **Account** → **D1** → **Edit**.
 5. Click **Continue to summary** → **Update token**.
 
-**Check that it works**
+#### Step 7: Check it works
 
-Make a small change (for example in `public/styles.css`), commit it and push to `main`. In
-**Workers & Pages** → **jarvis-the-helper** → **Deployments** → **View build history**, the newest
-build should succeed, and your change should appear in the app.
+1. In `public/styles.css`, change the colour after `--primary:` to `#6a1b9a` and save.
+2. In the terminal, run:
+
+```sh
+git add public/styles.css
+git commit -m "Change the button colour"
+git push
+```
+
+3. In Cloudflare, open **jarvis-the-helper** → **Deployments** → **View build history**.
+
+✅ The newest build succeeds, and after reloading your app the buttons are purple.
 
 ### If something goes wrong
 
+To see why a build failed, open it in **View build history** and read the last lines of its log.
+You can also paste those lines into Copilot Chat.
+
 | What you see | What to do |
 | --- | --- |
+| `You are not signed in`, or `set a CLOUDFLARE_API_TOKEN` | Do Step 4 again. You do not need a token. |
+| `verify your email` | Click the link in Cloudflare's email, then deploy again. |
+| `workers.dev subdomain` | Choose one in **Workers & Pages**, then deploy again. |
+| The sign-in code expired | Run `npx wrangler login --device --browser=false` again. |
+| `More than one account` | Run `export CLOUDFLARE_ACCOUNT_ID=your-account-id` (shown in **Workers & Pages**), then deploy again. |
 | `could not determine executable to run` | The deploy command says `npx run deploy`. Change it to `npm run deploy`. |
-| `Authentication error` or `not authorized` in a build | Add **D1 → Edit** to the build token (Step 4). |
+| `Authentication error` or `not authorized` in a build | Do Step 6B, on the token named in your build settings. |
 | `required secrets have not been set` | The deploy command is not `npm run deploy`. |
-| The build says the Worker name does not match | Name the Worker `jarvis-the-helper`, or change `name` in `wrangler.jsonc` to match. |
-| `More than one account available` | Run `export CLOUDFLARE_ACCOUNT_ID=your-account-id` (shown in **Workers & Pages**), then deploy again. |
-| The sign-in code expired | Run `npx wrangler login --device` again. |
+| The Worker name does not match | Connect the repository to the Worker named `jarvis-the-helper`. |
+| `requires at least Node.js` | Use a Codespace. In a build, remove any `NODE_VERSION` build variable. |
 
-To see why a build failed, open it in **View build history** and read the last lines of its log.
+If automatic builds still fail, `npm run deploy` in your Codespace always updates your app by hand.
 
 ### About `PIN_PEPPER`
 
@@ -96,9 +137,11 @@ alone. **Do not change or delete it**, or nobody can log in. If it is lost after
 deploy stops and says so. You can set a new one with
 `openssl rand -hex 32 | npx wrangler secret put PIN_PEPPER`, but existing PINs will no longer work.
 
-### Removing your copy
+### When you are finished
 
-This deletes the app and **all its data**:
+`npx wrangler logout` removes the Codespace's access to your Cloudflare account.
+
+To delete your app and **all its data**:
 
 ```sh
 npx wrangler delete
@@ -125,7 +168,7 @@ A forgotten PIN cannot be recovered: there is no email or phone number to reset 
 
 ## Set up for development
 
-You need Node.js 22 or newer (a Codespace has it).
+You need Node.js 22.19 or newer (a Codespace has it).
 
 ```sh
 npm install
