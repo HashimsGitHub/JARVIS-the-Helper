@@ -11,7 +11,8 @@ export const test = base.extend({
   expectedStatuses: async ({}, use) => use([]),
 
   consoleCheck: [
-    async ({ page, expectedStatuses }, use) => {
+    // Depends on `accounts` so that errors are checked before the accounts are deleted.
+    async ({ page, expectedStatuses, accounts: _ }, use) => {
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
       page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));

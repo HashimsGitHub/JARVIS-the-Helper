@@ -49,10 +49,10 @@ async function render() {
 
   byId('title').textContent = screen.title;
   byId('nav').hidden = !user;
-  byId('account-link').hidden = !user;
+  byId('account-link').hidden = !user || route === 'account';
   for (const link of byId('nav').children) {
-    link.toggleAttribute('aria-current', link.dataset.route === (features.some((f) => f.id === route) ? route : ''));
-    if (route === 'account') link.removeAttribute('aria-current');
+    const active = route === link.dataset.route || (link.dataset.route === '' && !features.some((f) => f.id === route));
+    link.toggleAttribute('aria-current', active && route !== 'account');
   }
   if (!refresh) {
     show();

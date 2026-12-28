@@ -1,6 +1,6 @@
 import { expect, fillLogin, logIn, newName, test } from './helpers.js';
 
-const heading = (page, name) => page.getByRole('heading', { name });
+const heading = (page, name) => page.getByRole('heading', { name, exact: true });
 const alert = (page) => page.getByRole('alert');
 
 test('register, stay signed in, log out and log in', async ({ page, context, accounts, expectedStatuses }) => {
