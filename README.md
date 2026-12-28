@@ -3,7 +3,7 @@
 A mobile web app (PWA) that helps you keep on top of household chores: a grocery list, appointments,
 tasks and a medicine cabinet, with a summary of today on the Home screen.
 
-**Live app:** not deployed yet
+**Live app:** https://jarvis-the-helper.hashim-hilal-0eb.workers.dev
 
 ## Install it on your phone
 
@@ -37,11 +37,11 @@ database migrations to a local copy. Restart it after adding a migration.
 
 ## Deploy for the first time
 
-This is only needed once. After that, pushing to `main` deploys.
+This has been done for the live app. It is only needed again for a new Cloudflare account.
 
-1. Set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your terminal. The token comes from the
-   **Edit Cloudflare Workers** template, plus the permission **Account → D1 → Edit**.
-2. Create the database: `npx wrangler d1 create jarvis-db`, and copy its `database_id` into
+1. Sign in with `npx wrangler login --device`. (Or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
+   the token comes from the **Edit Cloudflare Workers** template, plus **Account → D1 → Edit**.)
+2. Create the database: `npx wrangler d1 create jarvis-home`, and copy its name and `database_id` into
    `wrangler.jsonc`.
 3. Create the tables: `npx wrangler d1 migrations apply DB --remote`
 4. Deploy together with a new random `PIN_PEPPER` secret (it is never shown or saved):
@@ -86,9 +86,10 @@ npm run test:live  # against the live site, on Android and iPhone profiles
 To test another address: `LIVE_URL=https://example.workers.dev npm run test:live`.
 
 The tests only create accounts named `test_<timestamp>` and delete them afterwards. Screenshots of
-every screen are saved in `screenshots/`. The per-IP rate limit is only tested locally, because
-testing it live would block your own connection. The site allows 30 registrations per hour from one
-address, so running the live tests many times in an hour will start to fail with "Too many attempts".
+every screen are saved in `screenshots/`. The per-IP rate limits are only tested locally, because
+testing them live would block your own connection. The site allows 30 registrations per hour and 30
+failed log-ins per 15 minutes from one address, so **wait 15 minutes between live runs**, or they
+fail with "Too many attempts". Server-only tests (tagged `@api`) run on the Android profile only.
 
 ## Changing features
 

@@ -6,8 +6,8 @@ test.use({ timezoneId: new Date().getUTCHours() >= 12 ? 'Pacific/Kiritimati' : '
 
 const card = (page, feature) => page.locator(`.home-card[data-feature="${feature}"]`);
 
-test('empty cards show a friendly message and open their feature', async ({ page, accounts }) => {
-  await logIn(page, await accounts.create());
+test('empty cards show a friendly message and open their feature', async ({ page, user }) => {
+  await logIn(page, user);
   await expect(card(page, 'grocery')).toContainText('Nothing to buy today');
   await expect(card(page, 'appointments')).toContainText('No appointments today');
   await expect(card(page, 'tasks')).toContainText('No tasks due');
@@ -26,8 +26,7 @@ test('empty cards show a friendly message and open their feature', async ({ page
   }
 });
 
-test('summary matches the data, including overdue and expiring items', async ({ page, accounts }) => {
-  const account = await accounts.create();
+test('summary matches the data, including overdue and expiring items', async ({ page, user: account }) => {
   await logIn(page, account);
 
   const [now, utcDate] = await page.evaluate(() => [

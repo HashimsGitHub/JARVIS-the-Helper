@@ -5,8 +5,8 @@ const openTab = (page, name) => page.getByRole('navigation').getByRole('link', {
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const row = (page, title) => page.getByRole('listitem').filter({ hasText: title });
 
-test.beforeEach(async ({ page, accounts }) => {
-  await logIn(page, await accounts.create());
+test.beforeEach(async ({ page, user }) => {
+  await logIn(page, user);
   page.on('dialog', (dialog) => dialog.accept());
 });
 

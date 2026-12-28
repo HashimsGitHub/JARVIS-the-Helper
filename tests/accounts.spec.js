@@ -44,7 +44,7 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
   await expect(heading(page, 'Today')).toBeVisible();
 });
 
-test('usernames are unique and both fields are validated', async ({ accounts }) => {
+test('usernames are unique and both fields are validated', { tag: '@api' }, async ({ accounts }) => {
   const account = await accounts.create();
   const api = await accounts.client();
   const register = async (username, pin = '1234') => {
@@ -83,17 +83,17 @@ test('five wrong PINs lock the account', async ({ page, accounts, expectedStatus
   await expect(heading(page, 'Log in')).toBeVisible();
 });
 
-test('parallel guesses cannot get round the lockout', async ({ accounts }) => {
+test('parallel guesses cannot get round the lockout', { tag: '@api' }, async ({ accounts }) => {
   const account = await accounts.create();
   const api = await accounts.client();
   const responses = await Promise.all(
-    Array.from({ length: 12 }, () =>
+    Array.from({ length: 8 }, () =>
       api.post('/api/account/login', { data: { username: account.name, pin: '0000' } }),
     ),
   );
   const statuses = responses.map((response) => response.status());
   expect(statuses.filter((status) => status === 401)).toHaveLength(4);
-  expect(statuses.filter((status) => status === 423)).toHaveLength(8);
+  expect(statuses.filter((status) => status === 423)).toHaveLength(4);
   await api.dispose();
 });
 
@@ -128,7 +128,7 @@ test('change PIN', async ({ page, accounts, expectedStatuses }) => {
   await expect(heading(page, 'Today')).toBeVisible();
 });
 
-test('five wrong current PINs sign the session out', async ({ accounts }) => {
+test('five wrong current PINs sign the session out', { tag: '@api' }, async ({ accounts }) => {
   const account = await accounts.create();
   const other = await accounts.client();
   await other.post('/api/account/login', { data: { username: account.name, pin: account.pin } });

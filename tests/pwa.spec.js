@@ -25,12 +25,12 @@ test('manifest and icons make the app installable', async ({ page, request }) =>
   expect((await request.get('/HomeSweetHome.webp')).headers()['content-type']).toBe('image/webp');
 });
 
-test('the service worker caches app files and never API responses', async ({ page, request, accounts }) => {
+test('the service worker caches app files and never API responses', async ({ page, request, user }) => {
   const sw = await request.get('/sw.js');
   expect(sw.headers()['cache-control']).toContain('no-cache');
   expect(await sw.text()).not.toMatch(/__VERSION__|__FEATURES__/);
 
-  await logIn(page, await accounts.create());
+  await logIn(page, user);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload(); // now controlled by the service worker, so API calls pass through it
   await expect(page.getByText('Nothing to buy today')).toBeVisible();
@@ -54,9 +54,9 @@ test('the service worker caches app files and never API responses', async ({ pag
   );
 });
 
-test('a clear message is shown when offline', async ({ page, context, accounts, consoleCheck, browserName }) => {
+test('a clear message is shown when offline', async ({ page, context, user, consoleCheck, browserName }) => {
   test.skip(browserName !== 'chromium', 'Playwright only emulates offline service workers in Chromium');
-  await logIn(page, await accounts.create());
+  await logIn(page, user);
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await expect(page.getByText('Nothing to buy today')).toBeVisible();

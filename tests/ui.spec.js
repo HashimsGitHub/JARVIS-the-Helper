@@ -62,9 +62,8 @@ for (const [size, viewport] of [
   ['430px', { width: 430, height: 932 }],
   ['desktop', { width: 1280, height: 800 }],
 ]) {
-  test(`every screen fits and every bottom button works (${size})`, async ({ page, accounts }, testInfo) => {
+  test(`every screen fits and every bottom button works (${size})`, async ({ page, user: account }, testInfo) => {
     if (viewport) await page.setViewportSize(viewport);
-    const account = await accounts.create();
     const nav = page.getByRole('navigation').getByRole('link');
     const shot = async (name) => {
       await checkLayout(page, name);

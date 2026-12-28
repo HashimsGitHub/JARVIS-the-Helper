@@ -8,8 +8,7 @@ const FEATURES = {
   medicine: { name: 'Private pills', expiry_date: '2020-01-01' },
 };
 
-test('a second user cannot see or change the first user’s data', async ({ page, accounts }) => {
-  const alice = await accounts.create();
+test('a second user cannot see or change the first user’s data', async ({ page, accounts, user: alice }) => {
   const bob = await accounts.create('5678');
   const saved = {};
   for (const [feature, data] of Object.entries(FEATURES)) {
@@ -51,7 +50,7 @@ test('a second user cannot see or change the first user’s data', async ({ page
   }
 });
 
-test('the API refuses visitors who are not signed in and requests from other sites', async ({ accounts }) => {
+test('the API refuses visitors who are not signed in and requests from other sites', { tag: '@api' }, async ({ accounts, user: account }) => {
   const anonymous = await accounts.client();
   for (const feature of Object.keys(FEATURES)) {
     expect((await anonymous.get(`/api/${feature}`)).status(), feature).toBe(401);
@@ -61,7 +60,6 @@ test('the API refuses visitors who are not signed in and requests from other sit
   const forged = await anonymous.get('/api/grocery', { headers: { Cookie: `__Host-session=${'0'.repeat(64)}` } });
   expect(forged.status()).toBe(401);
 
-  const account = await accounts.create();
   const crossSite = await account.api.post('/api/tasks', {
     data: { title: 'x' },
     headers: { Origin: 'https://evil.example' },
@@ -74,7 +72,7 @@ test('the API refuses visitors who are not signed in and requests from other sit
   await anonymous.dispose();
 });
 
-test('server code is not published', async ({ request }) => {
+test('server code is not published', { tag: '@api' }, async ({ request }) => {
   for (const path of ['/features/grocery/routes.js', '/src/auth.js', '/.dev.vars', '/wrangler.jsonc']) {
     expect((await request.get(path)).status(), path).toBe(404);
   }

@@ -1,5 +1,6 @@
 // Shared test fixtures. Only accounts named test_<timestamp> are ever created, and they are deleted afterwards.
 import { test as base, expect } from '@playwright/test';
+import { FEATURES } from '../public/features/config.js';
 
 export { expect };
 
@@ -9,6 +10,34 @@ export const newName = () => `test_${Date.now()}${'abcdefghijklmnopqrstuvwxyz'[c
 export const test = base.extend({
   // HTTP statuses a test triggers on purpose; the browser logs those as console errors.
   expectedStatuses: async ({}, use) => use([]),
+
+  // One account per device, reused to stay well within the site's registration limit.
+  sharedAccount: [
+    async ({ playwright }, use, workerInfo) => {
+      const { baseURL, extraHTTPHeaders } = workerInfo.project.use;
+      const api = await playwright.request.newContext({ baseURL, extraHTTPHeaders });
+      const account = { name: newName(), pin: '1234', api };
+      const response = await api.post('/api/account/register', {
+        data: { username: account.name, pin: account.pin, pinConfirm: account.pin },
+      });
+      expect(response.status(), await response.text()).toBe(201);
+      await use(account);
+      const removed = await api.delete('/api/account', { data: { pin: account.pin } });
+      expect(removed.status(), `delete ${account.name}`).toBe(200);
+      await api.dispose();
+    },
+    { scope: 'worker' },
+  ],
+
+  // The shared account, emptied. Tests that change or delete an account use `accounts.create()` instead.
+  user: async ({ sharedAccount }, use) => {
+    for (const feature of FEATURES) {
+      for (const row of await (await sharedAccount.api.get(`/api/${feature}`)).json()) {
+        await sharedAccount.api.delete(`/api/${feature}/${row.id}`);
+      }
+    }
+    await use(sharedAccount);
+  },
 
   consoleCheck: [
     // Depends on `accounts` so that errors are checked before the accounts are deleted.

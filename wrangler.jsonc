@@ -13,8 +13,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "jarvis-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_name": "jarvis-home",
+      "database_id": "c9482f17-6c6b-4519-b324-6bd5d174e2d1",
       "migrations_dir": "migrations"
     }
   ],
