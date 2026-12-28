@@ -131,3 +131,46 @@ test('tasks', async ({ page }) => {
   await page.reload();
   await expect(page.getByText('No tasks yet.')).toBeVisible();
 });
+
+test('medicine cabinet', async ({ page }) => {
+  const inDays = (days) =>
+    page.evaluate((offset) => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date.toLocaleDateString('en-CA');
+    }, days);
+  const add = async (name, days) => {
+    await button(page, 'Add medicine').click();
+    await page.getByLabel('Name').fill(name);
+    await page.getByLabel('Quantity').fill('10 tablets');
+    await page.getByLabel('Expiry date').fill(await inDays(days));
+    await button(page, 'Save').click();
+    await expect(row(page, name)).toBeVisible();
+  };
+
+  await openTab(page, 'Medicine');
+  await expect(page.getByText('Your medicine cabinet is empty.')).toBeVisible();
+  await add('Fine later', 31);
+  await add('Long gone', -1);
+  await add('Last day soon', 30);
+  await add('Runs out today', 0);
+
+  // Soonest expiry first, each with a text label as well as a colour.
+  const rows = page.getByRole('listitem');
+  await expect(rows).toHaveText([/Long gone.*Expired/s, /Runs out today.*within 30 days/s, /Last day soon.*within 30 days/s, /Fine later.*OK/s]);
+  await expect(row(page, 'Long gone').locator('.tag')).toHaveClass(/tag-red/);
+  await expect(row(page, 'Runs out today').locator('.tag')).toHaveClass(/tag-amber/);
+  await expect(row(page, 'Fine later').locator('.tag')).toHaveClass(/tag-green/);
+
+  await row(page, 'Fine later').getByRole('button').click();
+  await page.getByLabel('Notes').fill('Keep in the fridge');
+  await button(page, 'Save').click();
+  await page.reload();
+  await expect(row(page, 'Fine later')).toContainText('Keep in the fridge');
+
+  await row(page, 'Long gone').getByRole('button').click();
+  await button(page, 'Delete').click();
+  await expect(row(page, 'Long gone')).toHaveCount(0);
+  await page.reload();
+  await expect(rows).toHaveCount(3);
+});
