@@ -15,6 +15,7 @@ let user = null;
 let notice = '';
 let shownRoute = null;
 let renderCount = 0;
+let updateReady = false;
 
 const currentRoute = () => location.hash.replace(/^#\/?/, '');
 
@@ -34,6 +35,8 @@ function pickScreen(route) {
 }
 
 async function render() {
+  // A new version was installed: load it now that the user is moving between screens.
+  if (updateReady) return location.reload();
   const route = currentRoute();
   const screen = pickScreen(route);
   const view = h('div', { class: 'screen' });
@@ -95,8 +98,32 @@ function showConnection() {
   byId('offline').hidden = navigator.onLine;
 }
 
+/** The service worker changes with every deployment; reload to pick the new version up. */
+function watchForUpdates() {
+  if (!('serviceWorker' in navigator)) return;
+  const { serviceWorker } = navigator;
+  let controlled = Boolean(serviceWorker.controller);
+  serviceWorker.addEventListener('controllerchange', () => {
+    if (controlled) {
+      updateReady = true;
+      // Do not interrupt someone filling in a form.
+      if (!document.querySelector('form')) location.reload();
+    }
+    controlled = true;
+  });
+  serviceWorker
+    .register('/sw.js', { updateViaCache: 'none' })
+    .then((registration) => {
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') registration.update().catch(() => {});
+      });
+    })
+    .catch((error) => console.warn('Offline support is unavailable:', error));
+}
+
 async function start() {
   showConnection();
+  watchForUpdates();
   try {
     features = await Promise.all(
       FEATURES.map(async (id) => ({
@@ -107,8 +134,10 @@ async function start() {
     );
     user = (await api('account')).user;
   } catch {
-    byId('view').replaceChildren(h('p', { class: 'card error', role: 'alert', text: OFFLINE_MESSAGE }));
+    const message = 'Cannot reach JARVIS. Check your internet connection, then try again.';
+    byId('view').replaceChildren(h('p', { class: 'card error', role: 'alert', text: message }));
     byId('actions').replaceChildren(h('div', { class: 'action-bar' }, button('Try again', () => location.reload(), 'primary')));
+    addEventListener('online', () => location.reload(), { once: true });
     return;
   }
   buildNavigation();

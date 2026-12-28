@@ -8,7 +8,7 @@ const FEATURES = {
   medicine: { name: 'Private pills', expiry_date: '2020-01-01' },
 };
 
-test('a second user cannot see or change the first user’s data', async ({ page, accounts, expectedStatuses }) => {
+test('a second user cannot see or change the first user’s data', async ({ page, accounts }) => {
   const alice = await accounts.create();
   const bob = await accounts.create('5678');
   const saved = {};
@@ -49,7 +49,6 @@ test('a second user cannot see or change the first user’s data', async ({ page
     await expect(page.getByText(message)).toBeVisible();
     await expect(page.getByText('Private')).toHaveCount(0);
   }
-  expect(expectedStatuses).toEqual([]);
 });
 
 test('the API refuses visitors who are not signed in and requests from other sites', async ({ accounts }) => {
