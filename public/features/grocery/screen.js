@@ -1,5 +1,5 @@
 import { api } from '../../api.js';
-import { button, editRecord, emptyState, formatDate, h, itemRow, tag, today } from '../../ui.js';
+import { button, confirmAction, editRecord, emptyState, formatDate, h, itemRow, tag, today } from '../../ui.js';
 
 export default {
   label: 'Grocery',
@@ -54,7 +54,7 @@ export default {
         { class: 'buttons' },
         items.some((item) => item.bought) &&
           button('Clear bought', async () => {
-            if (!confirm('Remove all bought items?')) return;
+            if (!(await confirmAction('Remove all bought items?'))) return;
             await api('grocery/bought', { method: 'DELETE' });
             context.rerender();
           }),

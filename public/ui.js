@@ -50,11 +50,42 @@ export const button = (label, onclick, style = '') =>
       try {
         await onclick();
       } catch (error) {
-        alert(error.message);
+        showMessage(error.message);
       }
     },
     text: label,
   });
+
+function showDialog(message, confirm = false) {
+  return new Promise((resolve) => {
+    const dialog = h(
+      'dialog',
+      { class: 'app-dialog', 'aria-labelledby': 'dialog-title' },
+      h('h2', { id: 'dialog-title', text: confirm ? 'Please confirm' : 'Something went wrong' }),
+      h('p', { class: 'intro', text: message }),
+      h(
+        'div',
+        { class: 'buttons' },
+        confirm && h('button', { type: 'button', class: 'button', text: 'Cancel', onclick: () => dialog.close('cancel') }),
+        h('button', {
+          type: 'button',
+          class: `button ${confirm ? 'danger' : 'primary'}`,
+          text: confirm ? 'Confirm' : 'OK',
+          onclick: () => dialog.close('confirm'),
+        }),
+      ),
+    );
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'confirm');
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+export const showMessage = (message) => showDialog(message);
+export const confirmAction = (message) => showDialog(message, true);
 
 /** One line of a list: optional tick box, then a large button that opens the item. */
 export function itemRow({ title, details = [], tags = [], done = false, check, onOpen }) {
@@ -142,7 +173,7 @@ export function showForm({ view, actions }, { title, intro, fields, submit = 'Sa
     h(
       'div',
       { class: 'buttons' },
-      onDelete && button('Delete', () => confirm('Delete this? This cannot be undone.') && run(onDelete), 'danger'),
+      onDelete && button('Delete', async () => (await confirmAction('Delete this? This cannot be undone.')) && run(onDelete), 'danger'),
       onCancel && button('Cancel', onCancel),
       save,
     ),

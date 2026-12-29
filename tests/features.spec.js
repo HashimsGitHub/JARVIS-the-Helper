@@ -7,7 +7,6 @@ const row = (page, title) => page.getByRole('listitem').filter({ hasText: title 
 
 test.beforeEach(async ({ page, user }) => {
   await logIn(page, user);
-  page.on('dialog', (dialog) => dialog.accept());
 });
 
 test('grocery list', async ({ page, expectedStatuses }) => {
@@ -39,11 +38,21 @@ test('grocery list', async ({ page, expectedStatuses }) => {
   await page.reload();
   await expect(page.getByLabel('Bought: Eggs')).toBeChecked();
   await button(page, 'Clear bought').click();
+  await expect(page.getByRole('dialog')).toContainText('Remove all bought items?');
+  await button(page, 'Confirm').click();
   await expect(row(page, 'Eggs')).toHaveCount(0);
   await expect(row(page, 'Oat milk')).toBeVisible();
 
   await row(page, 'Oat milk').getByRole('button').click();
   await button(page, 'Delete').click();
+  const confirmation = page.getByRole('dialog');
+  await expect(confirmation).toContainText('Delete this? This cannot be undone.');
+  await expect(confirmation).toHaveClass('app-dialog');
+  await expect(confirmation).toHaveCSS('border-radius', '16px');
+  await confirmation.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit item' })).toBeVisible();
+  await button(page, 'Delete').click();
+  await button(page, 'Confirm').click();
   await expect(page.getByText('Your grocery list is empty.')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Your grocery list is empty.')).toBeVisible();
@@ -117,6 +126,7 @@ test('appointments and calendar', async ({ page }) => {
   await day(nextMonth).click();
   await row(page, 'Vet check-up').getByRole('button').click();
   await button(page, 'Delete').click();
+  await button(page, 'Confirm').click();
   await expect(page.getByText('Nothing booked on this day.')).toBeVisible();
   await expect(day(nextMonth).locator('.dot')).toHaveCount(0);
   await page.reload();
@@ -148,6 +158,7 @@ test('tasks', async ({ page }) => {
 
   await row(page, 'Water').getByRole('button').click();
   await button(page, 'Delete').click();
+  await button(page, 'Confirm').click();
   await expect(page.getByText('No tasks yet.')).toBeVisible();
   await page.reload();
   await expect(page.getByText('No tasks yet.')).toBeVisible();
@@ -192,6 +203,7 @@ test('medicine cabinet', async ({ page }) => {
 
   await row(page, 'Long gone').getByRole('button').click();
   await button(page, 'Delete').click();
+  await button(page, 'Confirm').click();
   await expect(rows).toHaveCount(3);
   await page.reload();
   await expect(rows).toHaveCount(3);

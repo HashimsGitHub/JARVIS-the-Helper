@@ -14,8 +14,8 @@ export const authScreen = (registering, notice) => ({
     showForm(context, {
       title: registering ? 'Create account' : 'Log in',
       intro: registering
-        ? 'Pick a username (3 to 20 letters, numbers or _) and a PIN. A forgotten PIN cannot be recovered, so keep it somewhere safe.'
-        : notice,
+        ? 'JARVIS keeps groceries, appointments, tasks and medicines together, so it is easier to stay on top of your household. Create an account with a username (3 to 20 letters, numbers or _) and 4-digit PIN. A forgotten PIN cannot be recovered.'
+        : notice || 'JARVIS keeps your groceries, appointments, tasks and medicines together, helping you stay organized and see what needs attention today.',
       fields,
       footer: h('a', {
         class: 'switch',

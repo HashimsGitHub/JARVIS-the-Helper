@@ -8,8 +8,10 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
   const account = accounts.track(newName(), '4821');
 
   await page.goto('/');
+  await expect(page.locator('.intro')).toContainText('groceries, appointments, tasks and medicines');
   await page.getByRole('link', { name: 'Create a new account' }).click();
-  await expect(page.getByText('A forgotten PIN cannot be recovered')).toBeVisible();
+  await expect(page.locator('.intro')).toContainText('easier to stay on top of your household');
+  await expect(page.locator('.intro')).toContainText('A forgotten PIN cannot be recovered');
   for (const label of ['4-digit PIN', 'PIN again']) {
     const pin = page.getByLabel(label);
     await expect(pin).toHaveAttribute('type', 'password');
