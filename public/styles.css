@@ -35,6 +35,7 @@ header {
   border-bottom: 1px solid var(--border);
 }
 h1 { margin: 0; font-size: 1.25rem; min-height: 44px; display: flex; align-items: center; }
+#title.home-title { min-width: 0; overflow-wrap: anywhere; }
 h2 { margin: 0 0 8px; font-size: 1.1rem; }
 
 #account-link, .switch {

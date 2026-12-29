@@ -115,5 +115,5 @@ export async function fillLogin(page, name, pin) {
 export async function logIn(page, account) {
   await page.goto('/');
   await fillLogin(page, account.name, account.pin);
-  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`) })).toBeVisible();
 }

@@ -132,7 +132,7 @@ for (const [size, viewport] of [
     }
 
     await nav.filter({ hasText: 'Home' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`) })).toBeVisible();
     await page.getByRole('link', { name: 'Account' }).click();
     await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
     await shot('13-account');

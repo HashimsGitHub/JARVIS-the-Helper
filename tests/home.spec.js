@@ -6,6 +6,69 @@ test.use({ timezoneId: new Date().getUTCHours() >= 12 ? 'Pacific/Kiritimati' : '
 
 const card = (page, feature) => page.locator(`.home-card[data-feature="${feature}"]`);
 
+test.describe('greeting', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('uses local time and updates at each boundary without changing other screens', async ({ page, user }) => {
+    await page.clock.install({ time: new Date('2026-01-15T09:59:58Z') });
+    await logIn(page, user);
+    await page.clock.setSystemTime(new Date('2026-01-15T09:59:58Z'));
+    const heading = page.getByRole('heading', { level: 1 });
+    await page.clock.runFor(1000);
+    await expect(heading).toHaveText(`Good Evening, ${user.name}!`);
+
+    for (const [before, previous, next] of [
+      ['2026-01-15T09:59:59Z', 'Evening', 'Morning'],
+      ['2026-01-15T16:59:59Z', 'Morning', 'Afternoon'],
+      ['2026-01-15T21:59:59Z', 'Afternoon', 'Evening'],
+      ['2026-01-16T04:59:59Z', 'Evening', 'Evening'],
+    ]) {
+      await page.clock.setSystemTime(new Date(before));
+      await page.clock.runFor(1000);
+      await expect(heading).toHaveText(`Good ${next}, ${user.name}!`);
+      // The preceding second also belongs to the expected period.
+      await page.clock.setSystemTime(new Date(new Date(before).getTime() - 1000));
+      await page.clock.runFor(1000);
+      await expect(heading).toHaveText(`Good ${previous}, ${user.name}!`);
+    }
+
+    await page.getByRole('navigation').getByRole('link', { name: 'Tasks' }).click();
+    await page.clock.runFor(2000);
+    await expect(heading).toHaveText('Tasks');
+  });
+
+  test('omits the username when it is unavailable', async ({ page, user }) => {
+    await logIn(page, user);
+    await page.route('**/api/account', async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      delete body.user.username;
+      await route.fulfill({ response, json: body });
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Good (Morning|Afternoon|Evening)!$/);
+  });
+
+  test('keeps the account link visible with a long username on a narrow phone', async ({ page, user }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await logIn(page, user);
+    await page.route('**/api/account', async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.user.username = 'W'.repeat(20);
+      await route.fulfill({ response, json: body });
+    });
+    await page.reload();
+    const heading = page.getByRole('heading', { level: 1 });
+    const account = page.getByRole('link', { name: 'Account' });
+    await expect(heading).toContainText('W'.repeat(20));
+    const titleBox = await heading.boundingBox();
+    const accountBox = await account.boundingBox();
+    expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(accountBox.x);
+    expect(accountBox.x + accountBox.width).toBeLessThanOrEqual(360);
+  });
+});
+
 test('empty cards show a friendly message and open their feature', async ({ page, user }) => {
   await logIn(page, user);
   await expect(card(page, 'grocery')).toContainText('Nothing to buy today');

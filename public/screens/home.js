@@ -1,8 +1,13 @@
 // Today's summary: one card per enabled feature.
 import { formatDate, h, tag, today } from '../ui.js';
 
-export const homeScreen = (features) => ({
-  title: 'Today',
+export const homeScreen = (features, user) => ({
+  title: () => {
+    const hour = new Date().getHours();
+    const period = hour >= 5 && hour < 12 ? 'Morning' : hour >= 12 && hour < 17 ? 'Afternoon' : 'Evening';
+    const username = typeof user?.username === 'string' ? user.username.trim() : '';
+    return `Good ${period}${username ? `, ${username}` : ''}!`;
+  },
   async render({ view }) {
     const now = today();
     const cards = features.map(({ id, card }) => {

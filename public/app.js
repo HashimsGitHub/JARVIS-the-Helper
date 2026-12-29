@@ -16,6 +16,7 @@ let notice = '';
 let shownRoute = null;
 let renderCount = 0;
 let updateReady = false;
+let titleTimer;
 
 const currentRoute = () => location.hash.replace(/^#\/?/, '');
 
@@ -31,7 +32,7 @@ function setUser(next, message = '') {
 function pickScreen(route) {
   if (!user) return authScreen(route === 'register', notice);
   if (route === 'account') return accountScreen;
-  return features.find((feature) => feature.id === route)?.screen ?? homeScreen(features);
+  return features.find((feature) => feature.id === route)?.screen ?? homeScreen(features, user);
 }
 
 async function render() {
@@ -50,7 +51,14 @@ async function render() {
     shownRoute = route;
   };
 
-  byId('title').textContent = screen.title;
+  clearInterval(titleTimer);
+  byId('title').classList.toggle('home-title', typeof screen.title === 'function');
+  const updateTitle = () => {
+    const title = typeof screen.title === 'function' ? screen.title() : screen.title;
+    if (byId('title').textContent !== title) byId('title').textContent = title;
+  };
+  updateTitle();
+  if (typeof screen.title === 'function') titleTimer = setInterval(updateTitle, 1000);
   byId('nav').hidden = !user;
   byId('account-link').hidden = !user || route === 'account';
   for (const link of byId('nav').children) {
