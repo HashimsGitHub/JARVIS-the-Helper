@@ -56,6 +56,29 @@ async function checkLayout(page, screen) {
   expect(problems, screen).toEqual([]);
 }
 
+test('auth description sits outside the form near the bottom and stays reachable on short screens', async ({ page }) => {
+  for (const height of [740, 400]) {
+    await page.setViewportSize({ width: 360, height });
+    await page.goto('/');
+    for (const [heading, switchTo] of [['Log in', 'Create a new account'], ['Create account', null]]) {
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+      const about = page.locator('.auth-about');
+      await expect(about).toContainText('groceries, appointments, tasks and medicines');
+      await expect(page.locator('form .auth-about')).toHaveCount(0);
+      await about.scrollIntoViewIfNeeded();
+      const bounds = await page.evaluate(() => ({
+        about: document.querySelector('.auth-about').getBoundingClientRect().toJSON(),
+        form: document.querySelector('form').getBoundingClientRect().toJSON(),
+        main: document.querySelector('main').getBoundingClientRect().toJSON(),
+      }));
+      expect(bounds.about.top).toBeGreaterThanOrEqual(bounds.form.bottom);
+      expect(bounds.about.bottom).toBeLessThanOrEqual(bounds.main.bottom);
+      if (height === 740) expect(bounds.main.bottom - bounds.about.bottom).toBeLessThanOrEqual(13);
+      if (switchTo) await page.getByRole('link', { name: switchTo }).click();
+    }
+  }
+});
+
 for (const [size, viewport] of [
   ['phone', null], // the device profile's own size
   ['360px', { width: 360, height: 740 }],
