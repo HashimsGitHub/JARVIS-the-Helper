@@ -73,6 +73,47 @@ test.describe('greeting', () => {
     }
   });
 
+  test('right-side sun and moon remain visible on narrow and wide phones', async ({ page, user }) => {
+    await page.clock.install({ time: new Date('2026-01-15T13:00:00Z') });
+    await logIn(page, user);
+    for (const width of [360, 430]) {
+      await page.setViewportSize({ width, height: 740 });
+      for (const [period, time, x, y, radius] of [
+        ['Morning', '2026-01-15T13:00:00Z', 675 / 860, 166 / 208, 12 / 208],
+        ['Afternoon', '2026-01-15T19:00:00Z', 690 / 860, 3 / 167, 0],
+        ['Evening', '2026-01-16T01:00:00Z', 732 / 860, 58 / 233, 27 / 233],
+      ]) {
+        await page.clock.setSystemTime(new Date(time));
+        await page.clock.runFor(1000);
+        await expect(page.locator('#title')).toHaveAttribute('data-period', period);
+        const subject = await page.evaluate(async ({ period, x, y }) => {
+          const header = document.querySelector('header');
+          const bounds = header.getBoundingClientRect();
+          const account = document.querySelector('#account-link').getBoundingClientRect();
+          const style = getComputedStyle(header);
+          const image = new Image();
+          image.src = `/Good_${period}.webp`;
+          await image.decode();
+          const scale = parseFloat(style.backgroundSize.split(', ')[1]) / 100;
+          const vertical = parseFloat(style.backgroundPosition.split(', ')[1].split(' ')[1]) / 100;
+          const imageWidth = bounds.width * scale;
+          const imageHeight = imageWidth * image.naturalHeight / image.naturalWidth;
+          return {
+            x: bounds.width - imageWidth + x * imageWidth,
+            y: (bounds.height - 1 - imageHeight) * vertical + y * imageHeight,
+            height: bounds.height,
+            imageHeight,
+            accountLeft: account.left - bounds.left,
+          };
+        }, { period, x, y });
+        expect(subject.x).toBeGreaterThan(0);
+        expect(subject.x).toBeLessThan(subject.accountLeft);
+        expect(subject.y - radius * subject.imageHeight).toBeGreaterThanOrEqual(0);
+        expect(subject.y + radius * subject.imageHeight).toBeLessThan(subject.height);
+      }
+    }
+  });
+
   test('keeps the account link visible with a long username on a narrow phone', async ({ page, user }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await logIn(page, user);
