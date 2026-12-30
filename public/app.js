@@ -52,10 +52,17 @@ async function render() {
   };
 
   clearInterval(titleTimer);
-  byId('title').classList.toggle('home-title', typeof screen.title === 'function');
+  const titleNode = byId('title');
+  titleNode.classList.toggle('home-title', typeof screen.title === 'function');
   const updateTitle = () => {
     const title = typeof screen.title === 'function' ? screen.title() : screen.title;
-    if (byId('title').textContent !== title) byId('title').textContent = title;
+    if (typeof title === 'string') {
+      if (titleNode.textContent !== title || titleNode.querySelector('svg')) titleNode.textContent = title;
+    } else if (titleNode.textContent !== title.text || titleNode.querySelector('svg')?.dataset.period !== title.period) {
+      const greetingIcon = icon(title.icon);
+      greetingIcon.dataset.period = title.period;
+      titleNode.replaceChildren(greetingIcon, h('span', { text: title.text }));
+    }
   };
   updateTitle();
   if (typeof screen.title === 'function') titleTimer = setInterval(updateTitle, 1000);

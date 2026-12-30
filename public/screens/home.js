@@ -1,12 +1,18 @@
 // Today's summary: one card per enabled feature.
 import { formatDate, h, tag, today } from '../ui.js';
 
+const GREETING_ICONS = {
+  Morning: '<path d="M4 19h16M6 16a6 6 0 0 1 12 0M12 3v3M5 8l2 2M19 8l-2 2"/>',
+  Afternoon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>',
+  Evening: '<path d="M20 15.5A8 8 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z"/>',
+};
+
 export const homeScreen = (features, user) => ({
   title: () => {
     const hour = new Date().getHours();
     const period = hour >= 5 && hour < 12 ? 'Morning' : hour >= 12 && hour < 17 ? 'Afternoon' : 'Evening';
     const username = typeof user?.username === 'string' ? user.username.trim() : '';
-    return `Good ${period}${username ? `, ${username}` : ''}!`;
+    return { text: `Good ${period}${username ? `, ${username}` : ''}!`, period, icon: GREETING_ICONS[period] };
   },
   async render({ view }) {
     const now = today();

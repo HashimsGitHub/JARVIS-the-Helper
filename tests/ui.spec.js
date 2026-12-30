@@ -79,25 +79,27 @@ test('auth description sits outside the form near the bottom and stays reachable
   }
 });
 
-test('headings have a light grey background across screens', async ({ page, user }) => {
-  const checkHeadings = async () => {
-    const headings = page.getByRole('heading');
-    expect(await headings.count()).toBeGreaterThan(0);
-    for (const heading of await headings.all()) {
-      await expect(heading).toHaveCSS('background-color', 'rgb(238, 238, 238)');
-      await expect(heading).toHaveCSS('color', 'rgb(20, 80, 102)');
-    }
-  };
-
+test('heading areas are separate from card contents, except the home greeting', async ({ page, user }) => {
   await page.goto('/');
-  await checkHeadings();
+  await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  const formHeading = page.locator('form.card > h2');
+  await expect(formHeading).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  const bounds = await formHeading.evaluate((heading) => ({
+    heading: heading.getBoundingClientRect().toJSON(),
+    card: heading.parentElement.getBoundingClientRect().toJSON(),
+  }));
+  expect(Math.abs(bounds.heading.left - bounds.card.left - 1)).toBeLessThan(1);
+  expect(Math.abs(bounds.heading.right - bounds.card.right + 1)).toBeLessThan(1);
   await logIn(page, user);
-  await checkHeadings();
+  await expect(page.locator('#title')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('header')).not.toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  await expect(page.locator('.home-card h2').first()).toHaveCSS('background-color', 'rgb(238, 238, 238)');
   await page.getByRole('navigation').getByRole('link', { name: 'Calendar' }).click();
-  await expect(page.locator('.selected-date')).toBeVisible();
-  await checkHeadings();
+  await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  await expect(page.locator('.month')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  await expect(page.locator('.selected-date')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
   await page.getByRole('button', { name: 'Add appointment' }).click();
-  await checkHeadings();
+  await expect(page.locator('form.card > h2')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
 });
 
 for (const [size, viewport] of [
