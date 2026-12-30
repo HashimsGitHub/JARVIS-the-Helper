@@ -139,7 +139,7 @@ async function confirmPin(env, session, pin) {
 
 async function register(request, env) {
   const body = await readBody(request);
-  const username = readUsername(body.username, 12);
+  const username = readUsername(body.username, 10);
   const pin = readNewPin(body.pin, body.pinConfirm);
   await limitIp(request, env, 'register');
 

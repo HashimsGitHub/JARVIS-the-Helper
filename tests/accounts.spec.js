@@ -12,9 +12,9 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
   await page.getByRole('link', { name: 'Create a new account' }).click();
   await expect(page.locator('.auth-about')).toContainText('helping you stay organized');
   await expect(page.locator('.intro')).toContainText('A forgotten PIN cannot be recovered');
-  await expect(page.locator('.intro')).toContainText('3 to 12');
-  await expect(page.getByLabel('Username')).toHaveAttribute('maxlength', '12');
-  expect(account.name).toHaveLength(12);
+  await expect(page.locator('.intro')).toContainText('3 to 10');
+  await expect(page.getByLabel('Username')).toHaveAttribute('maxlength', '10');
+  expect(account.name).toHaveLength(10);
   for (const label of ['4-digit PIN', 'PIN again']) {
     const pin = page.getByLabel(label);
     await expect(pin).toHaveAttribute('type', 'password');
@@ -59,8 +59,8 @@ test('usernames are unique and both fields are validated', { tag: '@api' }, asyn
     return [response.status(), (await response.json()).error];
   };
   expect(await register(account.name.toUpperCase())).toEqual([409, 'That username is already taken.']);
-  expect(await register(`${account.name}x`)).toEqual([400, 'Username must be 3 to 12 letters, numbers or underscores.']);
-  for (const bad of ['ab', 'a'.repeat(13), 'a'.repeat(21), 'has space', 'semi;colon']) {
+  expect(await register(`${account.name}x`)).toEqual([400, 'Username must be 3 to 10 letters, numbers or underscores.']);
+  for (const bad of ['ab', 'a'.repeat(11), 'a'.repeat(13), 'a'.repeat(21), 'has space', 'semi;colon']) {
     expect((await register(bad))[0], bad).toBe(400);
   }
   for (const bad of ['123', '12345', 'abcd']) {

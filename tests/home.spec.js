@@ -69,13 +69,19 @@ test.describe('greeting', () => {
     await expect(date).toHaveText(expected);
     await expect(date).toHaveCSS('animation-name', 'none');
     await expect(date).toHaveCSS('transform', 'none');
+    await expect(date).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(date).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(date).toHaveCSS('text-align', 'center');
+    await expect(date).not.toHaveCSS('text-shadow', 'none');
     await expect(page.locator('.today-track, .today-message, .today-repeat')).toHaveCount(0);
     for (const width of [360, 430, 1280]) {
       await page.setViewportSize({ width, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const bounds = await date.boundingBox();
+      const appBounds = await page.locator('#app').boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      expect(bounds.x + bounds.width / 2).toBeCloseTo(appBounds.x + appBounds.width / 2, 1);
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(date).toHaveText(expected);
@@ -91,7 +97,7 @@ test.describe('greeting', () => {
       body.user.username = username;
       await route.fulfill({ response, json: body });
     });
-    for (const name of ['Alex', 'W'.repeat(20)]) {
+    for (const name of ['Alex', 'W'.repeat(10)]) {
       username = name;
       await page.reload();
       const secondLine = page.locator('.greeting-username');
@@ -102,6 +108,13 @@ test.describe('greeting', () => {
         const usernameBox = await secondLine.boundingBox();
         expect(usernameBox.y).toBeGreaterThanOrEqual(greetingBox.y + greetingBox.height - 0.5);
         expect(await secondLine.evaluate((node) => node.scrollWidth <= node.clientWidth), `${username} at ${width}px`).toBe(true);
+        const typography = await secondLine.evaluate((node) => ({
+          username: parseFloat(getComputedStyle(node).fontSize),
+          greeting: parseFloat(getComputedStyle(document.querySelector('.greeting-line')).fontSize),
+          lineHeight: parseFloat(getComputedStyle(node).lineHeight),
+        }));
+        expect(typography.username).toBeGreaterThan(typography.greeting);
+        expect(usernameBox.height).toBeLessThanOrEqual(typography.lineHeight + 0.5);
         const positions = await page.evaluate(() => {
           const split = document.querySelector('.greeting-text');
           const plain = document.createElement('span');

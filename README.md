@@ -44,16 +44,16 @@ expiring within 30 days, or OK.
 ## A greeting for the time of day
 
 The Home greeting changes based on your device's time, with morning, afternoon and evening icons.
-It shows your username on a second line in a transparent header, matching the Grocery, Calendar, Tasks and Medicine
+It shows your username in larger type on a second line in a transparent header, matching the Grocery, Calendar, Tasks and Medicine
 screens. White titles and dark translucent top buttons remain readable over the video.
-Today's date is shown below the greeting without scrolling.
+Today's date is centered below the greeting in white text over the video, without scrolling.
 The background video remains visible behind the Home summary cards.
 
 ## Use it on your phone
 
 Open the [live app](https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/) and create an account with a
 username and four-digit PIN. A forgotten PIN cannot be recovered, so keep it somewhere safe.
-New usernames must be 3 to 12 letters, numbers or underscores. Existing longer usernames still work
+New usernames must be 3 to 10 letters, numbers or underscores. Existing longer usernames still work
 when logging in.
 
 - **Android:** In Chrome, open the menu and choose **Install app** or **Add to Home screen**.

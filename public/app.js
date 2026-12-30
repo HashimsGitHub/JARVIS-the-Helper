@@ -68,7 +68,7 @@ async function render() {
           h('span', { class: 'greeting-lines' },
             h('span', { class: 'greeting-line', text: title.greeting }),
             title.username ? ' ' : null,
-            title.username ? h('span', { class: 'greeting-username', 'data-long': title.username.length > 16, text: `${title.username}!` }) : null,
+            title.username ? h('span', { class: 'greeting-username', text: `${title.username}!` }) : null,
           ),
         ),
       );

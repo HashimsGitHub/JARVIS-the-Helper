@@ -5,7 +5,7 @@ import { FEATURES } from '../public/features/config.js';
 export { expect };
 
 let counter = 0;
-export const newName = () => `test_${Math.floor(Date.now() / 1000).toString(36).slice(-6)}${(counter++ % 36).toString(36)}`;
+export const newName = () => `test_${Math.floor(Date.now() / 1000).toString(36).slice(-4)}${(counter++ % 36).toString(36)}`;
 
 export const test = base.extend({
   // HTTP statuses a test triggers on purpose; the browser logs those as console errors.
