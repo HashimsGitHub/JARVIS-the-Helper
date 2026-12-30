@@ -79,6 +79,27 @@ test('auth description sits outside the form near the bottom and stays reachable
   }
 });
 
+test('headings have a light grey background across screens', async ({ page, user }) => {
+  const checkHeadings = async () => {
+    const headings = page.getByRole('heading');
+    expect(await headings.count()).toBeGreaterThan(0);
+    for (const heading of await headings.all()) {
+      await expect(heading).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+      await expect(heading).toHaveCSS('color', 'rgb(20, 80, 102)');
+    }
+  };
+
+  await page.goto('/');
+  await checkHeadings();
+  await logIn(page, user);
+  await checkHeadings();
+  await page.getByRole('navigation').getByRole('link', { name: 'Calendar' }).click();
+  await expect(page.locator('.selected-date')).toBeVisible();
+  await checkHeadings();
+  await page.getByRole('button', { name: 'Add appointment' }).click();
+  await checkHeadings();
+});
+
 for (const [size, viewport] of [
   ['phone', null], // the device profile's own size
   ['360px', { width: 360, height: 740 }],

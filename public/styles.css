@@ -34,6 +34,7 @@ header {
   background: var(--card);
   border-bottom: 1px solid var(--border);
 }
+h1, h2 { background: #eee; }
 h1 { margin: 0; color: var(--primary); font-size: 1.25rem; min-height: 44px; display: flex; align-items: center; }
 #title.home-title { min-width: 0; overflow-wrap: anywhere; }
 h2 { margin: 0 0 8px; color: var(--primary); font-size: 1.1rem; }
@@ -210,4 +211,4 @@ nav svg { width: 24px; height: 24px; }
 .day[aria-pressed="true"] { color: #fff; background: var(--primary); }
 .dot { position: absolute; bottom: 4px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: #c2410c; }
 .day[aria-pressed="true"] .dot { background: #fff; }
-.selected-date { display: table; margin: 0 0 8px; padding: 4px 12px; background: var(--card); border-radius: 999px; font-size: 1rem; }
+.selected-date { display: table; margin: 0 0 8px; padding: 4px 12px; border-radius: 999px; font-size: 1rem; }
