@@ -44,9 +44,8 @@ expiring within 30 days, or OK.
 ## A greeting for the time of day
 
 The Home greeting changes based on your device's time, with morning, afternoon and evening icons.
-Its transparent header lets the background video show through. A blue banner scrolls the message
-`Hi ! {username} , here is outlook for today {date}` in the same color as the buttons. It pauses on
-hover or keyboard focus, and stays still when reduced motion is enabled.
+It includes your username in a solid white header. Today's date is shown below it without scrolling.
+The background video remains visible behind the Home summary cards.
 
 ## Use it on your phone
 

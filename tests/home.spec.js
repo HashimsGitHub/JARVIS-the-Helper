@@ -15,11 +15,11 @@ test.describe('greeting', () => {
     await page.clock.setSystemTime(new Date('2026-01-15T09:59:58Z'));
     const heading = page.getByRole('heading', { level: 1 });
     await page.clock.runFor(1000);
-    await expect(heading).toHaveText('Good Evening');
+    await expect(heading).toHaveText(`Good Evening, ${user.name}!`);
     await expect(heading.locator('svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(heading.locator('svg')).toHaveAttribute('data-period', 'Evening');
     await expect(page.locator('header')).toHaveCSS('background-image', 'none');
-    await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 
     for (const [before, previous, next] of [
       ['2026-01-15T09:59:59Z', 'Evening', 'Morning'],
@@ -29,16 +29,16 @@ test.describe('greeting', () => {
     ]) {
       await page.clock.setSystemTime(new Date(before));
       await page.clock.runFor(1000);
-      await expect(heading).toHaveText(`Good ${next}`);
+      await expect(heading).toHaveText(`Good ${next}, ${user.name}!`);
       await expect(heading.locator('svg')).toHaveAttribute('data-period', next);
-      await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(page.locator('header')).toHaveCSS('background-image', 'none');
       // The preceding second also belongs to the expected period.
       await page.clock.setSystemTime(new Date(new Date(before).getTime() - 1000));
       await page.clock.runFor(1000);
-      await expect(heading).toHaveText(`Good ${previous}`);
+      await expect(heading).toHaveText(`Good ${previous}, ${user.name}!`);
       await expect(heading.locator('svg')).toHaveAttribute('data-period', previous);
-      await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
       await expect(page.locator('header')).toHaveCSS('background-image', 'none');
     }
 
@@ -49,7 +49,7 @@ test.describe('greeting', () => {
     await expect(page.locator('header')).toHaveCSS('background-image', 'none');
   });
 
-  test('banner omits the username cleanly when it is unavailable', async ({ page, user }) => {
+  test('greeting omits the username cleanly when it is unavailable', async ({ page, user }) => {
     await logIn(page, user);
     await page.route('**/api/account', async (route) => {
       const response = await route.fetch();
@@ -58,41 +58,28 @@ test.describe('greeting', () => {
       await route.fulfill({ response, json: body });
     });
     await page.reload();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Good (Morning|Afternoon|Evening)$/);
-    await expect(page.locator('.today-message')).toHaveText(/^Hi ! here is outlook for today /);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Good (Morning|Afternoon|Evening)!$/);
   });
 
-  test('date scrolls in the button color without overflowing and respects reduced motion', async ({ page, user }) => {
+  test('date stays fixed and fits narrow and wide screens', async ({ page, user }) => {
     await logIn(page, user);
-    const track = page.locator('.today-track');
-    const date = page.locator('.today time');
+    const date = page.locator('.today');
+    const expected = await page.evaluate(() => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }));
     await expect(date).toBeVisible();
-    await expect(date).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
-    await expect(page.locator('.today-message')).toHaveText(`Hi ! ${user.name} , here is outlook for today ${await date.textContent()}`);
-    await expect(page.locator('.today-repeat')).toHaveAttribute('aria-hidden', 'true');
-    const buttonColor = await page.locator('#account-link').evaluate((node) => getComputedStyle(node).color);
-    await expect(date).toHaveCSS('color', buttonColor);
-    await expect(track).toHaveCSS('animation-name', 'scroll-date');
-    const start = await track.evaluate((node) => getComputedStyle(node).transform);
-    await expect.poll(() => track.evaluate((node) => getComputedStyle(node).transform)).not.toBe(start);
+    await expect(date).toHaveText(expected);
+    await expect(date).toHaveCSS('animation-name', 'none');
+    await expect(date).toHaveCSS('transform', 'none');
+    await expect(page.locator('.today-track, .today-message, .today-repeat')).toHaveCount(0);
     for (const width of [360, 430, 1280]) {
       await page.setViewportSize({ width, height: 740 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const bounds = await date.boundingBox();
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
     }
-    await page.locator('.today').focus();
-    await expect(track).toHaveCSS('animation-play-state', 'paused');
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await expect(track).toHaveCSS('animation-name', 'none');
-    await expect(page.locator('.today-repeat')).toBeHidden();
-    await expect(date).toBeVisible();
-    await page.setViewportSize({ width: 360, height: 740 });
-    const bounds = await date.evaluate((node) => ({
-      date: node.getBoundingClientRect().toJSON(),
-      banner: node.closest('.today').getBoundingClientRect().toJSON(),
-    }));
-    expect(bounds.date.left).toBeGreaterThanOrEqual(bounds.banner.left);
-    expect(bounds.date.right).toBeLessThanOrEqual(bounds.banner.right);
-    expect(bounds.date.bottom).toBeLessThanOrEqual(bounds.banner.bottom);
+    await expect(date).toHaveText(expected);
+    await expect(date).toHaveCSS('animation-name', 'none');
   });
 
   test('keeps the account link visible with a long username on a narrow phone', async ({ page, user }) => {
@@ -107,8 +94,7 @@ test.describe('greeting', () => {
     await page.reload();
     const heading = page.getByRole('heading', { level: 1 });
     const account = page.getByRole('link', { name: 'Account' });
-    await expect(heading).toHaveText(/^Good (Morning|Afternoon|Evening)$/);
-    await expect(page.locator('.today-message')).toContainText(`Hi ! ${'W'.repeat(20)} , here is outlook for today`);
+    await expect(heading).toContainText('W'.repeat(20));
     const titleBox = await heading.boundingBox();
     const accountBox = await account.boundingBox();
     expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(accountBox.y);

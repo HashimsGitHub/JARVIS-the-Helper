@@ -25,16 +25,14 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
   await expect(alert(page)).toHaveText('The two PINs do not match.');
   await page.getByLabel('PIN again').fill(account.pin);
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(heading(page, /^Good (Morning|Afternoon|Evening)$/)).toBeVisible();
-  await expect(page.locator('.today-message')).toContainText(`Hi ! ${account.name} , here is outlook for today`);
+  await expect(heading(page, new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`))).toBeVisible();
 
   const [cookie] = await context.cookies();
   expect(cookie).toMatchObject({ name: '__Host-session', httpOnly: true, secure: true, sameSite: 'Strict' });
   expect(await page.evaluate(() => document.cookie)).toBe('');
 
   await page.reload();
-  await expect(heading(page, /^Good (Morning|Afternoon|Evening)$/)).toBeVisible();
-  await expect(page.locator('.today-message')).toContainText(`Hi ! ${account.name} , here is outlook for today`);
+  await expect(heading(page, new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`))).toBeVisible();
 
   await page.getByRole('link', { name: 'Account' }).click();
   await expect(heading(page, `Signed in as ${account.name}`)).toBeVisible();
@@ -45,8 +43,7 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
 
   // Usernames are not case sensitive.
   await fillLogin(page, account.name.toUpperCase(), account.pin);
-  await expect(heading(page, /^Good (Morning|Afternoon|Evening)$/)).toBeVisible();
-  await expect(page.locator('.today-message')).toContainText(`Hi ! ${account.name} , here is outlook for today`);
+  await expect(heading(page, new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`))).toBeVisible();
 });
 
 test('usernames are unique and both fields are validated', { tag: '@api' }, async ({ accounts }) => {
@@ -130,8 +127,7 @@ test('change PIN', async ({ page, accounts, expectedStatuses }) => {
   await fillLogin(page, account.name, '1111');
   await expect(alert(page)).toHaveText('Wrong username or PIN.');
   await fillLogin(page, account.name, '2222');
-  await expect(heading(page, /^Good (Morning|Afternoon|Evening)$/)).toBeVisible();
-  await expect(page.locator('.today-message')).toContainText(`Hi ! ${account.name} , here is outlook for today`);
+  await expect(heading(page, new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`))).toBeVisible();
 });
 
 test('five wrong current PINs sign the session out', { tag: '@api' }, async ({ accounts }) => {

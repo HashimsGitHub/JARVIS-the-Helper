@@ -11,28 +11,18 @@ export const homeScreen = (features, user) => ({
   title: () => {
     const hour = new Date().getHours();
     const period = hour >= 5 && hour < 12 ? 'Morning' : hour >= 12 && hour < 17 ? 'Afternoon' : 'Evening';
-    return { text: `Good ${period}`, period, icon: GREETING_ICONS[period] };
+    const username = typeof user?.username === 'string' ? user.username.trim() : '';
+    return { text: `Good ${period}${username ? `, ${username}` : ''}!`, period, icon: GREETING_ICONS[period] };
   },
   async render({ view }) {
     const now = today();
-    const date = formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' });
-    const username = typeof user?.username === 'string' ? user.username.trim() : '';
-    const introduction = `Hi !${username ? ` ${username} ,` : ''} here is outlook for today `;
     const cards = features.map(({ id, card }) => {
       const body = h('div', {}, h('p', { class: 'empty', text: 'Loading…' }));
       const link = h('a', { class: 'card home-card', href: `#/${id}`, 'data-feature': id }, h('h2', { text: card.title }), body);
       return { card, body, link };
     });
     view.append(
-      h('p', { class: 'today', tabindex: '0' },
-        h('span', { class: 'today-track' },
-          h('span', { class: 'today-message' },
-            h('span', { text: introduction }),
-            h('time', { datetime: now, text: date }),
-          ),
-          h('span', { class: 'today-repeat', 'aria-hidden': 'true', text: introduction + date }),
-        ),
-      ),
+      h('p', { class: 'today', text: formatDate(now, { weekday: 'long', day: 'numeric', month: 'long' }) }),
       ...cards.map((each) => each.link),
     );
 

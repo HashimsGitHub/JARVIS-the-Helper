@@ -57,9 +57,9 @@ header {
 header:has(#title:not(.home-title)) { background: #eee; }
 header:has(#account-link:not([hidden])) { flex-wrap: wrap; }
 header:has(#account-link:not([hidden])) h1 { flex-basis: 100%; }
-header:has(#title.home-title) { background: transparent; }
+header:has(#title.home-title) { background: #fff; }
 h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--primary); font-size: 1.25rem; min-height: 44px; display: flex; align-items: center; }
-#title.home-title { min-width: 0; gap: 6px; overflow-wrap: anywhere; text-shadow: 0 1px 2px #fff, 0 0 4px #fff; }
+#title.home-title { min-width: 0; gap: 6px; overflow-wrap: anywhere; }
 #title.home-title svg { width: 24px; height: 24px; flex: none; }
 #title.home-title span { min-width: 0; }
 h2 { margin: 0 0 8px; padding: 8px 12px; color: var(--primary); background: #eee; font-size: 1.1rem; }
@@ -100,17 +100,7 @@ main { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; -webkit-ove
 
 ul { list-style: none; margin: 0; padding: 0; }
 
-.today { overflow: hidden; margin: 0 0 12px; padding: 6px 12px; color: var(--primary); background: var(--card); border-radius: 999px; font-weight: 600; }
-.today-track { display: flex; width: max-content; animation: scroll-date 18s linear infinite; }
-.today-track > * { flex: none; padding-right: 48px; white-space: nowrap; }
-.today:hover .today-track, .today:focus .today-track { animation-play-state: paused; }
-.today:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-@keyframes scroll-date { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .today-track { display: block; width: auto; animation: none; }
-  .today-track > * { padding-right: 0; white-space: normal; }
-  .today-repeat { display: none; }
-}
+.today { display: table; margin: 0 0 12px; padding: 6px 12px; background: var(--card); border-radius: 999px; font-weight: 600; }
 .home-card { color: inherit; text-decoration: none; }
 .home-card h2::after { content: " ›"; color: var(--primary); }
 .home-card li { padding: 6px 0; border-top: 1px solid #dde6e9; }
