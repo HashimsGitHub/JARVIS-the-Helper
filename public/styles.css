@@ -55,13 +55,27 @@ header {
   border-bottom: 1px solid var(--border);
 }
 header:has(#title:not(.home-title)) { background: #eee; }
-header:has(#account-link:not([hidden])) { flex-wrap: wrap; }
+header:has(#account-link:not([hidden])) { flex-wrap: wrap; background: transparent; border-bottom-color: transparent; }
 header:has(#account-link:not([hidden])) h1 { flex-basis: 100%; }
-header:has(#title.home-title) { background: #fff; }
+header:has(#account-link:not([hidden])) #title { color: #fff; text-shadow: 0 1px 3px #122026, 0 0 6px #122026; }
+header:has(#account-link:not([hidden])) :is(#background-controls button, #account-link) {
+  color: #fff;
+  background: rgba(18, 32, 38, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 8px;
+}
+header:has(#account-link:not([hidden])) :is(#background-controls button, #account-link):hover { background: rgba(18, 32, 38, 0.85); }
+header:has(#account-link:not([hidden])) :is(#background-controls button, #account-link):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; color: var(--primary); font-size: 1.25rem; min-height: 44px; display: flex; align-items: center; }
 #title.home-title { min-width: 0; gap: 6px; overflow-wrap: anywhere; }
 #title.home-title svg { width: 24px; height: 24px; flex: none; }
 #title.home-title span { min-width: 0; }
+.greeting-text { display: grid; }
+.greeting-text::before { content: attr(data-text); grid-area: 1 / 1; visibility: hidden; }
+.greeting-lines { grid-area: 1 / 1; align-self: center; line-height: 1.1; }
+.greeting-line, .greeting-username { display: block; }
+.greeting-username { font-size: 1rem; white-space: nowrap; }
+.greeting-username[data-long] { font-size: 0.8125rem; }
 h2 { margin: 0 0 8px; padding: 8px 12px; color: var(--primary); background: #eee; font-size: 1.1rem; }
 
 #account-link, .switch {

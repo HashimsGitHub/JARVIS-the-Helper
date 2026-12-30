@@ -119,7 +119,7 @@ test('auth description sits outside the form near the bottom and stays reachable
   }
 });
 
-test('heading areas are separate from card contents, except the home greeting', async ({ page, user }) => {
+test('top-level headers are transparent while form and card headings stay solid', async ({ page, user }) => {
   await page.goto('/');
   await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
   const formHeading = page.locator('form.card > h2');
@@ -132,10 +132,24 @@ test('heading areas are separate from card contents, except the home greeting', 
   expect(Math.abs(bounds.heading.right - bounds.card.right + 1)).toBeLessThan(1);
   await logIn(page, user);
   await expect(page.locator('#title')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-  await expect(page.locator('header')).not.toHaveCSS('background-color', 'rgb(238, 238, 238)');
   await expect(page.locator('.home-card h2').first()).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  await expect(page.locator('.today')).toHaveCSS('animation-name', 'none');
+  for (const tab of ['Home', 'Grocery', 'Calendar', 'Tasks', 'Medicine']) {
+    await page.getByRole('navigation').getByRole('link', { name: tab, exact: true }).click();
+    await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('header')).toHaveCSS('background-image', 'none');
+    await expect(page.locator('#title')).toHaveCSS('color', 'rgb(255, 255, 255)');
+    await expect(page.locator('#title')).not.toHaveCSS('text-shadow', 'none');
+    const controls = page.locator('#background-controls button, #account-link');
+    for (const control of await controls.all()) {
+      await expect(control).toBeVisible();
+      await expect(control).toHaveCSS('color', 'rgb(255, 255, 255)');
+      await expect(control).toHaveCSS('background-color', 'rgba(18, 32, 38, 0.68)');
+      await expect(control).toHaveCSS('border-radius', '8px');
+    }
+  }
   await page.getByRole('navigation').getByRole('link', { name: 'Calendar' }).click();
-  await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
+  await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await expect(page.locator('.month')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
   await expect(page.locator('.selected-date')).toHaveCSS('background-color', 'rgb(238, 238, 238)');
   await page.getByRole('button', { name: 'Add appointment' }).click();

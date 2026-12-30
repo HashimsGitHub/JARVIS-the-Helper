@@ -19,7 +19,7 @@ test.describe('greeting', () => {
     await expect(heading.locator('svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(heading.locator('svg')).toHaveAttribute('data-period', 'Evening');
     await expect(page.locator('header')).toHaveCSS('background-image', 'none');
-    await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 
     for (const [before, previous, next] of [
       ['2026-01-15T09:59:59Z', 'Evening', 'Morning'],
@@ -31,14 +31,14 @@ test.describe('greeting', () => {
       await page.clock.runFor(1000);
       await expect(heading).toHaveText(`Good ${next}, ${user.name}!`);
       await expect(heading.locator('svg')).toHaveAttribute('data-period', next);
-      await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(page.locator('header')).toHaveCSS('background-image', 'none');
       // The preceding second also belongs to the expected period.
       await page.clock.setSystemTime(new Date(new Date(before).getTime() - 1000));
       await page.clock.runFor(1000);
       await expect(heading).toHaveText(`Good ${previous}, ${user.name}!`);
       await expect(heading.locator('svg')).toHaveAttribute('data-period', previous);
-      await expect(page.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(page.locator('header')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
       await expect(page.locator('header')).toHaveCSS('background-image', 'none');
     }
 
@@ -80,6 +80,42 @@ test.describe('greeting', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await expect(date).toHaveText(expected);
     await expect(date).toHaveCSS('animation-name', 'none');
+  });
+
+  test('username uses a second line without moving the top buttons', async ({ page, user }) => {
+    await logIn(page, user);
+    let username = 'Alex';
+    await page.route('**/api/account', async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.user.username = username;
+      await route.fulfill({ response, json: body });
+    });
+    for (const name of ['Alex', 'W'.repeat(20)]) {
+      username = name;
+      await page.reload();
+      const secondLine = page.locator('.greeting-username');
+      await expect(secondLine).toHaveText(`${username}!`);
+      for (const width of [360, 430, 1280]) {
+        await page.setViewportSize({ width, height: 740 });
+        const greetingBox = await page.locator('.greeting-line').boundingBox();
+        const usernameBox = await secondLine.boundingBox();
+        expect(usernameBox.y).toBeGreaterThanOrEqual(greetingBox.y + greetingBox.height - 0.5);
+        expect(await secondLine.evaluate((node) => node.scrollWidth <= node.clientWidth), `${username} at ${width}px`).toBe(true);
+        const positions = await page.evaluate(() => {
+          const split = document.querySelector('.greeting-text');
+          const plain = document.createElement('span');
+          plain.textContent = split.textContent;
+          const buttons = [...document.querySelectorAll('#background-controls button, #account-link')];
+          const measure = () => buttons.map((node) => node.getBoundingClientRect().toJSON());
+          split.replaceWith(plain);
+          const before = measure();
+          plain.replaceWith(split);
+          return { before, after: measure() };
+        });
+        expect(positions.after).toEqual(positions.before);
+      }
+    }
   });
 
   test('keeps the account link visible with a long username on a narrow phone', async ({ page, user }) => {

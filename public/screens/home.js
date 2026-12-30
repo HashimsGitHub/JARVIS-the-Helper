@@ -12,7 +12,8 @@ export const homeScreen = (features, user) => ({
     const hour = new Date().getHours();
     const period = hour >= 5 && hour < 12 ? 'Morning' : hour >= 12 && hour < 17 ? 'Afternoon' : 'Evening';
     const username = typeof user?.username === 'string' ? user.username.trim() : '';
-    return { text: `Good ${period}${username ? `, ${username}` : ''}!`, period, icon: GREETING_ICONS[period] };
+    const greeting = `Good ${period}${username ? ',' : '!'}`;
+    return { text: username ? `${greeting} ${username}!` : greeting, greeting, username, period, icon: GREETING_ICONS[period] };
   },
   async render({ view }) {
     const now = today();

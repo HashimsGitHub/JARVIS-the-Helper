@@ -12,13 +12,17 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
   await page.getByRole('link', { name: 'Create a new account' }).click();
   await expect(page.locator('.auth-about')).toContainText('helping you stay organized');
   await expect(page.locator('.intro')).toContainText('A forgotten PIN cannot be recovered');
+  await expect(page.locator('.intro')).toContainText('3 to 12');
+  await expect(page.getByLabel('Username')).toHaveAttribute('maxlength', '12');
+  expect(account.name).toHaveLength(12);
   for (const label of ['4-digit PIN', 'PIN again']) {
     const pin = page.getByLabel(label);
     await expect(pin).toHaveAttribute('type', 'password');
     await expect(pin).toHaveAttribute('inputmode', 'numeric');
     await expect(pin).toHaveAttribute('maxlength', '4');
   }
-  await page.getByLabel('Username').fill(account.name);
+  await page.getByLabel('Username').fill(`${account.name}x`);
+  await expect(page.getByLabel('Username')).toHaveValue(account.name);
   await page.getByLabel('4-digit PIN').fill(account.pin);
   await page.getByLabel('PIN again').fill('0000');
   await page.getByRole('button', { name: 'Create account' }).click();
@@ -40,6 +44,7 @@ test('register, stay signed in, log out and log in', async ({ page, context, acc
   await expect(heading(page, 'Log in')).toBeVisible();
   await page.reload();
   await expect(heading(page, 'Log in')).toBeVisible();
+  await expect(page.getByLabel('Username')).toHaveAttribute('maxlength', '20');
 
   // Usernames are not case sensitive.
   await fillLogin(page, account.name.toUpperCase(), account.pin);
@@ -54,12 +59,16 @@ test('usernames are unique and both fields are validated', { tag: '@api' }, asyn
     return [response.status(), (await response.json()).error];
   };
   expect(await register(account.name.toUpperCase())).toEqual([409, 'That username is already taken.']);
-  for (const bad of ['ab', 'a'.repeat(21), 'has space', 'semi;colon']) {
+  expect(await register(`${account.name}x`)).toEqual([400, 'Username must be 3 to 12 letters, numbers or underscores.']);
+  for (const bad of ['ab', 'a'.repeat(13), 'a'.repeat(21), 'has space', 'semi;colon']) {
     expect((await register(bad))[0], bad).toBe(400);
   }
   for (const bad of ['123', '12345', 'abcd']) {
-    expect((await register('test_validpinname', bad))[0], bad).toBe(400);
+    expect((await register('test_pin', bad))[0], bad).toBe(400);
   }
+  const legacyLogin = await api.post('/api/account/login', { data: { username: `${account.name}_old`, pin: account.pin } });
+  expect(legacyLogin.status()).toBe(401);
+  expect((await legacyLogin.json()).error).toBe('Wrong username or PIN.');
   await api.dispose();
 });
 

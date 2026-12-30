@@ -7,7 +7,7 @@ export const authScreen = (registering, notice) => ({
   render(context) {
     context.view.classList.add('auth-screen');
     const fields = [
-      { name: 'username', label: 'Username', maxlength: 20 },
+      { name: 'username', label: 'Username', maxlength: registering ? 12 : 20 },
       { name: 'pin', label: '4-digit PIN', type: 'pin' },
     ];
     if (registering) fields.push({ name: 'pinConfirm', label: 'PIN again', type: 'pin' });
@@ -15,7 +15,7 @@ export const authScreen = (registering, notice) => ({
     showForm(context, {
       title: registering ? 'Create account' : 'Log in',
       intro: registering
-        ? 'Create an account with a username (3 to 20 letters, numbers or _) and 4-digit PIN. A forgotten PIN cannot be recovered.'
+        ? 'Create an account with a username (3 to 12 letters, numbers or _) and 4-digit PIN. A forgotten PIN cannot be recovered.'
         : notice,
       fields,
       footer: h('a', {

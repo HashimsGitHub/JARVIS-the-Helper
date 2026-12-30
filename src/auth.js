@@ -45,9 +45,9 @@ function readNewPin(pin, confirm) {
   return pin;
 }
 
-function readUsername(value) {
-  if (typeof value !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(value)) {
-    throw new HttpError(400, 'Username must be 3 to 20 letters, numbers or underscores.');
+function readUsername(value, maxLength = 20) {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_]{3,20}$/.test(value) || value.length > maxLength) {
+    throw new HttpError(400, `Username must be 3 to ${maxLength} letters, numbers or underscores.`);
   }
   return value;
 }
@@ -139,7 +139,7 @@ async function confirmPin(env, session, pin) {
 
 async function register(request, env) {
   const body = await readBody(request);
-  const username = readUsername(body.username);
+  const username = readUsername(body.username, 12);
   const pin = readNewPin(body.pin, body.pinConfirm);
   await limitIp(request, env, 'register');
 
