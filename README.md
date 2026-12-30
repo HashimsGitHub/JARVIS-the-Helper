@@ -5,6 +5,8 @@ tasks and a medicine cabinet, with a summary of today on the Home screen.
 
 This repository is a template: you can run your own copy on your own GitHub and Cloudflare accounts.
 
+**Live site:** [https://tinyurl.com/home-helper](https://tinyurl.com/home-helper)
+
 ## Launch your own copy (students start here)
 
 It takes about 20 minutes. You need two free accounts, [GitHub](https://github.com) and
