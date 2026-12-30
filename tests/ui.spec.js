@@ -60,6 +60,8 @@ test('background video fits mobile and desktop with working sound and playback c
   await page.goto('/');
   const video = page.locator('#background-video');
   await expect(video).toBeVisible();
+  await expect(video).toHaveCSS('opacity', '1');
+  expect(await page.locator('#app').evaluate((node) => getComputedStyle(node, '::before').backgroundColor)).toBe('rgba(0, 0, 0, 0)');
   await expect.poll(() => video.evaluate((node) => !node.paused && node.currentTime > 0)).toBe(true);
   expect(await video.evaluate((node) => node.muted && node.loop && node.playsInline)).toBe(true);
   for (const viewport of [{ width: 360, height: 740 }, { width: 430, height: 932 }, { width: 1280, height: 800 }]) {

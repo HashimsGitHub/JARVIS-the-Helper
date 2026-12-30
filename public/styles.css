@@ -29,6 +29,7 @@ body { background: #e7eef0; font-size: 1rem; line-height: 1.4; }
 #background-video, #app::before { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #background-video { z-index: -2; object-fit: cover; object-position: center; }
 #app::before { content: ""; z-index: -1; background: rgba(255, 255, 255, 0.8); }
+#app:has(> #background-video:not([hidden]))::before { background: transparent; }
 #background-controls { display: flex; flex: none; gap: 4px; margin-left: auto; }
 #background-controls button {
   display: grid;
