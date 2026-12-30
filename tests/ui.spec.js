@@ -56,6 +56,44 @@ async function checkLayout(page, screen) {
   expect(problems, screen).toEqual([]);
 }
 
+test('background video fits mobile and desktop with working sound and playback controls', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const video = page.locator('#background-video');
+  await expect(video).toBeVisible();
+  await expect.poll(() => video.evaluate((node) => !node.paused && node.currentTime > 0)).toBe(true);
+  expect(await video.evaluate((node) => node.muted && node.loop && node.playsInline)).toBe(true);
+  for (const viewport of [{ width: 360, height: 740 }, { width: 430, height: 932 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(viewport);
+    await checkLayout(page, 'video background');
+    expect(await video.boundingBox()).toEqual(await page.locator('#app').boundingBox());
+    await expect(video).toHaveCSS('object-fit', 'cover');
+    await page.screenshot({ path: testInfo.outputPath(`background-${viewport.width}.png`) });
+  }
+  await page.getByRole('button', { name: 'Unmute background video', exact: true }).click();
+  await expect.poll(() => video.evaluate((node) => node.muted)).toBe(false);
+  await page.getByRole('button', { name: 'Mute background video', exact: true }).click();
+  await expect.poll(() => video.evaluate((node) => node.muted)).toBe(true);
+  await page.getByRole('button', { name: 'Pause background video', exact: true }).click();
+  await expect.poll(() => video.evaluate((node) => node.paused)).toBe(true);
+  await page.getByRole('button', { name: 'Play background video', exact: true }).click();
+  await expect.poll(() => video.evaluate((node) => node.paused)).toBe(false);
+});
+
+test('background video respects reduced motion and falls back when unavailable', async ({ page, expectedStatuses }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('#background-video')).toBeVisible();
+  expect(await page.locator('#background-video').evaluate((node) => node.paused)).toBe(true);
+  await expect(page.getByRole('button', { name: 'Play background video', exact: true })).toBeVisible();
+  expectedStatuses.push(404);
+  await page.route('**/Background_Video.mp4', (route) => route.fulfill({ status: 404 }));
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Log in', exact: true })).toBeVisible();
+  await expect(page.locator('#background-video')).toBeHidden();
+  await expect(page.locator('#background-controls')).toBeHidden();
+  await expect(page.locator('#app')).toHaveCSS('background-image', /HomeSweetHome.webp/);
+});
+
 test('auth description sits outside the form near the bottom and stays reachable on short screens', async ({ page }) => {
   for (const height of [740, 400]) {
     await page.setViewportSize({ width: 360, height });

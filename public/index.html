@@ -16,8 +16,15 @@
 </head>
 <body>
   <div id="app">
+    <video id="background-video" autoplay muted loop playsinline preload="auto" poster="/HomeSweetHome.webp" aria-hidden="true" hidden>
+      <source src="/Background_Video.mp4" type="video/mp4">
+    </video>
     <header>
       <h1 id="title">JARVIS the Helper</h1>
+      <div id="background-controls" role="group" aria-label="Background video" hidden>
+        <button id="background-sound" type="button" aria-label="Unmute background video" title="Unmute background video" aria-pressed="false"></button>
+        <button id="background-play" type="button" aria-label="Pause background video" title="Pause background video"></button>
+      </div>
       <a id="account-link" href="#/account" hidden>Account</a>
     </header>
     <p id="offline" role="status" hidden></p>

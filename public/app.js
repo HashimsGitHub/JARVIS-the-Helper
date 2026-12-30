@@ -115,6 +115,76 @@ function showConnection() {
   byId('offline').hidden = navigator.onLine;
 }
 
+function setupBackground() {
+  const video = byId('background-video');
+  const controls = byId('background-controls');
+  const sound = byId('background-sound');
+  const playback = byId('background-play');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const speaker = '<path d="m11 5-6 4H2v6h3l6 4z"/>';
+  let manuallyPaused = motion.matches;
+  video.muted = true;
+  video.autoplay = !motion.matches;
+  if (motion.matches) video.pause();
+
+  const updateControls = () => {
+    const soundLabel = video.muted ? 'Unmute background video' : 'Mute background video';
+    const playLabel = video.paused ? 'Play background video' : 'Pause background video';
+    sound.setAttribute('aria-label', soundLabel);
+    sound.title = soundLabel;
+    sound.setAttribute('aria-pressed', String(!video.muted));
+    sound.replaceChildren(icon(speaker + (video.muted
+      ? '<path d="m17 9 5 6m0-6-5 6"/>'
+      : '<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>')));
+    playback.setAttribute('aria-label', playLabel);
+    playback.title = playLabel;
+    playback.replaceChildren(icon(video.paused
+      ? '<path d="m8 5 11 7-11 7z"/>'
+      : '<path d="M8 5v14M16 5v14"/>'));
+  };
+  const play = () => video.play().catch(() => {
+    video.muted = true;
+    updateControls();
+  });
+  sound.addEventListener('click', () => {
+    video.muted = !video.muted;
+    if (!video.muted) {
+      manuallyPaused = false;
+      play();
+    }
+  });
+  playback.addEventListener('click', () => {
+    manuallyPaused = !video.paused;
+    if (manuallyPaused) video.pause();
+    else play();
+  });
+  const showVideo = () => {
+    video.hidden = false;
+    controls.hidden = false;
+    updateControls();
+  };
+  video.addEventListener('loadeddata', showVideo);
+  if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) showVideo();
+  const fallback = () => {
+    video.pause();
+    video.hidden = true;
+    controls.hidden = true;
+  };
+  video.addEventListener('error', fallback);
+  video.querySelector('source').addEventListener('error', fallback);
+  for (const event of ['play', 'pause', 'volumechange']) video.addEventListener(event, updateControls);
+  motion.addEventListener('change', () => {
+    manuallyPaused = motion.matches;
+    if (motion.matches) video.pause();
+    else if (!document.hidden) play();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) video.pause();
+    else if (!manuallyPaused && !video.hidden) play();
+  });
+  updateControls();
+}
+
 /** The service worker changes with every deployment; reload to pick the new version up. */
 function watchForUpdates() {
   if (!('serviceWorker' in navigator)) return;
@@ -167,4 +237,5 @@ async function start() {
 
 addEventListener('online', showConnection);
 addEventListener('offline', showConnection);
+setupBackground();
 start();

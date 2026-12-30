@@ -63,5 +63,18 @@ store information that would be harmful if someone guessed it.
 
 ## Developer notes
 
+The background uses [Background_Video.mp4](public/Background_Video.mp4), fitted to the phone-width
+screen without stretching (the edges may be cropped). It loops silently until the sound button is
+tapped, and has a pause button. Reduced-motion preferences disable autoplay. The original background
+image remains the loading, unavailable-video and offline fallback; the MP4 is not stored in the
+offline cache, avoiding a large download during installation.
+
+Before this change, Git checkpoint `checkpoint-before-video-2026-12-30` was created at `612ed56`.
+To restore the previous application files without deleting the original MP4, run:
+
+```sh
+git restore --source checkpoint-before-video-2026-12-30 -- public/index.html public/styles.css public/app.js tests/ui.spec.js README.md
+```
+
 See [Developer Notes](Developer_Notes.md) for setup, deployment, testing, architecture and feature
 development, including how to add, disable or remove a feature.
