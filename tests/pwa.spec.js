@@ -49,12 +49,10 @@ test('the service worker caches app files and never API responses', async ({ pag
       '/app.js',
       '/styles.css',
       '/HomeSweetHome.webp',
-      '/Good_Morning.webp',
-      '/Good_Afternoon.webp',
-      '/Good_Evening.webp',
       ...FEATURE_IDS.flatMap((id) => [`/features/${id}/screen.js`, `/features/${id}/card.js`]),
     ]),
   );
+  expect(cached.paths).not.toEqual(expect.arrayContaining([expect.stringMatching(/\/Good_(Morning|Afternoon|Evening)\.webp$/)]));
 });
 
 test('a clear message is shown when offline', async ({ page, context, user, consoleCheck, browserName }) => {

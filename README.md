@@ -43,12 +43,10 @@ expiring within 30 days, or OK.
 
 ## A greeting for the time of day
 
-The app intelligently changes the Home greeting and scenic header image based on the time on your
-device, welcoming you with a different view in the morning, afternoon and evening.
-
-| Morning | Afternoon | Evening |
-| --- | --- | --- |
-| ![Morning scenery](public/Good_Morning.webp) | ![Afternoon scenery](public/Good_Afternoon.webp) | ![Evening scenery](public/Good_Evening.webp) |
+The Home greeting changes based on your device's time, with morning, afternoon and evening icons.
+Its transparent header lets the background video show through. A blue banner scrolls the message
+`Hi ! {username} , here is outlook for today {date}` in the same color as the buttons. It pauses on
+hover or keyboard focus, and stays still when reduced motion is enabled.
 
 ## Use it on your phone
 

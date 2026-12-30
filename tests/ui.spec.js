@@ -195,7 +195,8 @@ for (const [size, viewport] of [
     }
 
     await nav.filter({ hasText: 'Home' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: new RegExp(`^Good (Morning|Afternoon|Evening), ${account.name}!$`) })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Good (Morning|Afternoon|Evening)$/ })).toBeVisible();
+    await expect(page.locator('.today-message')).toContainText(`Hi ! ${account.name} , here is outlook for today`);
     await page.getByRole('link', { name: 'Account' }).click();
     await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible();
     await shot('13-account');
