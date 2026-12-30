@@ -35,6 +35,10 @@ header {
   border-bottom: 1px solid var(--border);
 }
 header:has(#title:not(.home-title)) { background: #eee; }
+header:has(#title.home-title) { background-position: center; background-size: cover; }
+header:has(#title[data-period="Morning"]) { background-image: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), url("/Good_Morning.webp"); }
+header:has(#title[data-period="Afternoon"]) { background-image: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), url("/Good_Afternoon.webp"); }
+header:has(#title[data-period="Evening"]) { background-image: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), url("/Good_Evening.webp"); }
 h1 { margin: 0; color: var(--primary); font-size: 1.25rem; min-height: 44px; display: flex; align-items: center; }
 #title.home-title { min-width: 0; gap: 6px; overflow-wrap: anywhere; }
 #title.home-title svg { width: 24px; height: 24px; flex: none; }

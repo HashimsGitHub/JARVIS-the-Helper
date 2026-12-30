@@ -57,10 +57,12 @@ async function render() {
   const updateTitle = () => {
     const title = typeof screen.title === 'function' ? screen.title() : screen.title;
     if (typeof title === 'string') {
+      delete titleNode.dataset.period;
       if (titleNode.textContent !== title || titleNode.querySelector('svg')) titleNode.textContent = title;
     } else if (titleNode.textContent !== title.text || titleNode.querySelector('svg')?.dataset.period !== title.period) {
       const greetingIcon = icon(title.icon);
       greetingIcon.dataset.period = title.period;
+      titleNode.dataset.period = title.period;
       titleNode.replaceChildren(greetingIcon, h('span', { text: title.text }));
     }
   };

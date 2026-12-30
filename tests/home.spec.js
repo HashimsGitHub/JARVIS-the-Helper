@@ -18,6 +18,7 @@ test.describe('greeting', () => {
     await expect(heading).toHaveText(`Good Evening, ${user.name}!`);
     await expect(heading.locator('svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(heading.locator('svg')).toHaveAttribute('data-period', 'Evening');
+    await expect(page.locator('header')).toHaveCSS('background-image', /Good_Evening\.webp/);
 
     for (const [before, previous, next] of [
       ['2026-01-15T09:59:59Z', 'Evening', 'Morning'],
@@ -29,17 +30,20 @@ test.describe('greeting', () => {
       await page.clock.runFor(1000);
       await expect(heading).toHaveText(`Good ${next}, ${user.name}!`);
       await expect(heading.locator('svg')).toHaveAttribute('data-period', next);
+      await expect(page.locator('header')).toHaveCSS('background-image', new RegExp(`Good_${next}\\.webp`));
       // The preceding second also belongs to the expected period.
       await page.clock.setSystemTime(new Date(new Date(before).getTime() - 1000));
       await page.clock.runFor(1000);
       await expect(heading).toHaveText(`Good ${previous}, ${user.name}!`);
       await expect(heading.locator('svg')).toHaveAttribute('data-period', previous);
+      await expect(page.locator('header')).toHaveCSS('background-image', new RegExp(`Good_${previous}\\.webp`));
     }
 
     await page.getByRole('navigation').getByRole('link', { name: 'Tasks' }).click();
     await page.clock.runFor(2000);
     await expect(heading).toHaveText('Tasks');
     await expect(heading.locator('svg')).toHaveCount(0);
+    await expect(page.locator('header')).toHaveCSS('background-image', 'none');
   });
 
   test('omits the username when it is unavailable', async ({ page, user }) => {
@@ -52,6 +56,21 @@ test.describe('greeting', () => {
     });
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Good (Morning|Afternoon|Evening)!$/);
+  });
+
+  test('greeting images load as mobile-sized landscape banners', async ({ page, user }) => {
+    await logIn(page, user);
+    for (const period of ['Morning', 'Afternoon', 'Evening']) {
+      const { width, height } = await page.evaluate(async (name) => {
+        const image = new Image();
+        image.src = `/Good_${name}.webp`;
+        await image.decode();
+        return { width: image.naturalWidth, height: image.naturalHeight };
+      }, period);
+      expect(width).toBeLessThanOrEqual(860);
+      expect(width).toBeGreaterThan(height);
+      expect(height).toBeGreaterThan(0);
+    }
   });
 
   test('keeps the account link visible with a long username on a narrow phone', async ({ page, user }) => {
