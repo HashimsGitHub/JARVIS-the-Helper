@@ -84,7 +84,7 @@ The app shell and background image are available offline, and the app explains w
 unavailable. Household data and changes still require a network connection; API responses are never
 cached.
 
-The screenshots show fictional example data.
+The screenshots were captured from the live app using a demo account and fictional example data.
 
 ## Build your own
 
