@@ -56,8 +56,15 @@ username and four-digit PIN. A forgotten PIN cannot be recovered, so keep it som
 New usernames must be 3 to 10 letters, numbers or underscores. Existing longer usernames still work
 when logging in.
 
-- **Android:** In Chrome, open the menu and choose **Install app** or **Add to Home screen**.
-- **iPhone:** In Safari, tap **Share**, then **Add to Home Screen**.
+A small pop-up above the bottom buttons offers to install the app:
+
+- **Android:** Tap **Install** in the pop-up. You can also open the Chrome menu and choose
+  **Install app** or **Add to Home screen**.
+- **iPhone:** In Safari, tap **Share**, then **Add to Home Screen**, as the pop-up explains.
+
+The pop-up never appears in the installed app, and tapping **×** stops it appearing again in that
+browser (unless its site data is cleared). An iPhone does not tell Safari that the app was
+installed, so tap **×** there if it is still showing.
 
 The screenshots show fictional example data. A four-digit PIN provides limited protection, so do not
 store information that would be harmful if someone guessed it.

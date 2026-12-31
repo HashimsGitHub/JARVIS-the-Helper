@@ -193,6 +193,44 @@ function setupBackground() {
   updateControls();
 }
 
+/** Offers to install the app. Never shown in the installed app, or again once closed. */
+function setupInstall() {
+  const DISMISSED = 'install-dismissed';
+  const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (installed || localStorage.getItem(DISMISSED)) return;
+
+  const popup = byId('install');
+  const text = byId('install-text');
+  const install = byId('install-button');
+  let prompt = null;
+  const hide = () => (popup.hidden = true);
+
+  // Android: the browser sends this only while the app can be installed and is not installed yet.
+  addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    prompt = event;
+    text.textContent = 'Install JARVIS on your phone.';
+    install.hidden = false;
+    popup.hidden = false;
+  });
+  install.addEventListener('click', () => {
+    hide();
+    prompt.prompt();
+  });
+  addEventListener('appinstalled', hide);
+  byId('install-close').addEventListener('click', () => {
+    localStorage.setItem(DISMISSED, 'yes');
+    hide();
+  });
+
+  // iPhone has no install prompt, so explain the steps instead.
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    // Safari cannot tell whether the app is already on the Home Screen.
+    text.textContent = 'Install: tap Share, then “Add to Home Screen”. Already installed? Tap ×.';
+    popup.hidden = false;
+  }
+}
+
 /** The service worker changes with every deployment; reload to pick the new version up. */
 function watchForUpdates() {
   if (!('serviceWorker' in navigator)) return;
@@ -246,4 +284,5 @@ async function start() {
 addEventListener('online', showConnection);
 addEventListener('offline', showConnection);
 setupBackground();
+setupInstall();
 start();
