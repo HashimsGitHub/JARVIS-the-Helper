@@ -25,60 +25,6 @@ test('manifest and icons make the app installable', async ({ page, request }) =>
   expect((await request.get('/HomeSweetHome.webp')).headers()['content-type']).toBe('image/webp');
 });
 
-const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-
-test.describe('install pop-up on iPhone', () => {
-  test.use({ userAgent: IPHONE });
-
-  test('explains how to install, stays small and can be closed', async ({ page }) => {
-    await page.setViewportSize({ width: 844, height: 390 }); // landscape
-    await page.goto('/');
-    const popup = page.locator('#install');
-    await expect(popup).toContainText('Add to Home Screen');
-    await expect(popup.getByRole('button', { name: 'Install', exact: true })).toBeHidden();
-    const box = await popup.boundingBox();
-    expect(box.width).toBeLessThanOrEqual(430);
-    expect(box.height).toBeLessThanOrEqual(90);
-
-    await popup.getByRole('button', { name: "Don't show again" }).click();
-    await expect(popup).toBeHidden();
-    const later = await page.context().newPage(); // a new tab, not just a reload
-    await later.goto('/');
-    await expect(later.getByRole('button', { name: 'Log in' })).toBeVisible();
-    await expect(later.locator('#install')).toBeHidden();
-  });
-
-  test('is not shown in the installed app', async ({ page }) => {
-    await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
-    await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
-    await expect(page.locator('#install')).toBeHidden();
-  });
-});
-
-test('the install button opens the Android prompt and the pop-up goes away', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Log in' })).toBeVisible();
-  const offerInstall = () =>
-    page.evaluate(() => {
-      const event = new Event('beforeinstallprompt', { cancelable: true });
-      event.prompt = () => (window.prompted = true);
-      dispatchEvent(event);
-    });
-
-  await offerInstall();
-  const popup = page.locator('#install');
-  await popup.getByRole('button', { name: 'Install', exact: true }).click();
-  await expect(popup).toBeHidden();
-  expect(await page.evaluate(() => window.prompted)).toBe(true);
-
-  // Installing from the browser's own menu closes it too.
-  await offerInstall();
-  await expect(popup).toBeVisible();
-  await page.evaluate(() => dispatchEvent(new Event('appinstalled')));
-  await expect(popup).toBeHidden();
-});
-
 test('the service worker caches app files and never API responses', async ({ page, request, user }) => {
   const sw = await request.get('/sw.js');
   expect(sw.headers()['cache-control']).toContain('no-cache');

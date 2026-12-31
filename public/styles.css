@@ -160,26 +160,6 @@ input:not([type="checkbox"]), textarea {
 }
 input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; }
 
-#install {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-  margin: 0 calc(8px + env(safe-area-inset-right)) 8px calc(8px + env(safe-area-inset-left));
-  padding: 6px 6px 6px 12px;
-  background: #fff;
-  border: 2px solid var(--primary);
-  border-radius: 14px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
-}
-#install p { flex: 1; min-width: 0; margin: 0; font-size: 0.9rem; font-weight: 600; }
-#install .button { min-height: 44px; }
-#install-close { flex: none; width: 44px; height: 44px; padding: 0; font: inherit; font-size: 1.5rem; color: var(--muted); background: none; border: 0; cursor: pointer; }
-/* Keyboard open on a short screen: make room for the form. */
-@media (max-height: 480px) {
-  #app:has(input:focus, textarea:focus) #install { display: none; }
-}
-
 .action-bar { display: flex; flex-direction: column; gap: 8px; padding: 0 12px; }
 .action-bar:not(:empty) { padding-top: 8px; padding-bottom: 8px; background: var(--card); border-top: 1px solid var(--border); }
 .action-bar .error { margin: 0; }
