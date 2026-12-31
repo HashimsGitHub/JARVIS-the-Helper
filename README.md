@@ -1,81 +1,83 @@
 # JARVIS the Helper
 
-Keep everyday household jobs in one place. JARVIS the Helper is a mobile-friendly app for groceries,
-appointments, tasks and medicines, with a Home screen that brings the important things together.
+JARVIS the Helper is a mobile-first household organizer and installable Progressive Web App (PWA).
+Use it to keep groceries, appointments, tasks and medicines together, with a Home screen that
+summarizes what needs attention today.
 
-**[Open the live app](https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/)**
+**[Open the live demo](https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/)**
 
-<img src="public/home-helper-QR_code.svg" alt="QR code for JARVIS the Helper" width="180">
+> This repository is also a learning template. To deploy your own copy, follow
+> [Developer Notes](Developer_Notes.md). The live demo belongs to this project; do not use it to
+> store sensitive information.
 
-## Features
+<img src="public/home-helper-QR_code.svg" alt="QR code for the JARVIS the Helper live demo" width="180">
 
-### Your day at a glance
+## What it can do
 
-Home shows groceries still needed today or overdue, today's appointments, due and overdue tasks, and
-medicines that have expired or are expiring soon. Tap a summary to open its feature.
+### Home
+
+See today's groceries that are still to buy (including overdue items), appointments in time order,
+tasks due today or overdue, and medicines that are expired or expiring within 30 days. Each summary
+opens its feature. Empty summaries show a helpful message, and "today" is based on the device's local
+date.
 
 <img src="docs/app-images/home.png" alt="Home screen showing the daily household summary" width="270">
 
 ### Grocery list
 
-Add items, quantities and dates needed. Tick off purchases and clear bought items when you are done.
+Save an item, quantity and date needed. Mark items as bought and clear bought items when you are
+finished.
 
 <img src="docs/app-images/grocery.png" alt="Grocery list with items to buy and a bought item" width="270">
 
 ### Calendar and appointments
 
-See appointments on a monthly calendar, tap a day to view its plans, and save times, locations and notes.
+Browse a monthly calendar, see which days have appointments, and select a day to view or add plans.
+Appointments can include a title, date, time, location and notes.
 
 <img src="docs/app-images/calendar.png" alt="Monthly calendar showing appointments for the selected day" width="270">
 
 ### Tasks
 
-Keep track of jobs with optional due dates, and mark them complete as you go.
+Keep a list of jobs, optionally add due dates and mark tasks as done.
 
 <img src="docs/app-images/tasks.png" alt="Task list with due dates" width="270">
 
 ### Medicine cabinet
 
-Record quantities, expiry dates and notes. Medicines are ordered by expiry date and labelled expired,
-expiring within 30 days, or OK.
+Record a medicine's name, quantity, expiry date and notes. Items are ordered by expiry date and have
+both text and colour status labels: **Expired**, **Expires within 30 days** or **OK**.
 
 <img src="docs/app-images/medicine.png" alt="Medicine cabinet with expiry status labels" width="270">
 
-## A greeting for the time of day
+## Accounts and privacy
 
-The Home greeting changes based on your device's time, with morning, afternoon and evening icons.
-It shows your username in larger type on a second line in a transparent header, matching the Grocery, Calendar, Tasks and Medicine
-screens. White titles and dark translucent top buttons remain readable over the video.
-Today's date is centered below the greeting in white text over the video, without scrolling.
-The background video remains visible behind the Home summary cards.
+Create an account with a username and four-digit PIN; no email address or phone number is needed.
+New usernames must be 3–10 letters, numbers or underscores and are unique regardless of letter case.
+Existing accounts with longer usernames can still log in. A forgotten PIN cannot be recovered.
 
-## Use it on your phone
+PINs are not stored as text. The server stores an HMAC-SHA-256 hash with a per-user salt and the
+`PIN_PEPPER` secret. Five wrong PINs lock an account for 15 minutes. Repeated login and registration
+attempts from one network are also rate-limited. Each account's household data is scoped to its
+signed-in user. A four-digit PIN offers limited protection: do not store information that would be
+harmful if someone guessed it.
 
-Open the [live app](https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/) and create an account with a
-username and four-digit PIN. A forgotten PIN cannot be recovered, so keep it somewhere safe.
-New usernames must be 3 to 10 letters, numbers or underscores. Existing longer usernames still work
-when logging in.
+## Install on a phone
 
-- **Android:** In Chrome, open the menu and choose **Install app** or **Add to Home screen**.
-- **iPhone:** In Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** Open the app in Chrome, then choose **Install app** or **Add to Home screen** from the
+  browser menu.
+- **iPhone:** Open the app in Safari, tap **Share**, then **Add to Home Screen**.
 
-The screenshots show fictional example data. A four-digit PIN provides limited protection, so do not
-store information that would be harmful if someone guessed it.
+The app shell and background image are available offline, and the app explains when the network is
+unavailable. Household data and changes still require a network connection; API responses are never
+cached. A background video plays when available, with sound and playback controls. It respects the
+device's reduced-motion preference and falls back to the still image if the video cannot load.
 
-## Developer notes
+The screenshots show fictional example data.
 
-The background uses [Background_Video.mp4](public/Background_Video.mp4), fitted to the phone-width
-screen without stretching (the edges may be cropped). It loops silently until the sound button is
-tapped, and has a pause button. Reduced-motion preferences disable autoplay. The original background
-image remains the loading, unavailable-video and offline fallback; the MP4 is not stored in the
-offline cache, avoiding a large download during installation.
+## Build your own
 
-Before this change, Git checkpoint `checkpoint-before-video-2026-12-30` was created at `612ed56`.
-To restore the previous application files without deleting the original MP4, run:
-
-```sh
-git restore --source checkpoint-before-video-2026-12-30 -- public/index.html public/styles.css public/app.js tests/ui.spec.js README.md
-```
-
-See [Developer Notes](Developer_Notes.md) for setup, deployment, testing, architecture and feature
-development, including how to add, disable or remove a feature.
+Start with [Developer Notes](Developer_Notes.md) for the student setup guide, local development,
+deployment, testing, security details and instructions for adding, disabling or removing features.
+The [Copilot instructions](.github/copilot-instructions.md) summarize the architecture and project
+conventions.

@@ -1,244 +1,202 @@
 # JARVIS the Helper: Developer Notes
 
-A mobile web app (PWA) that helps you keep on top of household chores: a grocery list, appointments,
-tasks and a medicine cabinet, with a summary of today on the Home screen.
+JARVIS the Helper is a small, mobile-first PWA for groceries, appointments, tasks and a medicine
+cabinet. This repository is designed to be copied as a starting point for your own household app.
 
-This repository is a template: you can run your own copy on your own GitHub and Cloudflare accounts.
+**Live demo:** [https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/](https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/)
 
-**Live site:** [https://tinyurl.com/home-helper](https://tinyurl.com/home-helper)
+## Publish your own copy
 
-## Launch your own copy (students start here)
+You need a GitHub account, a Cloudflare account and a GitHub Codespace. No email service, API token
+or manual database setup is required for the first deployment.
 
-It takes about 20 minutes. You need two free accounts, [GitHub](https://github.com) and
-[Cloudflare](https://dash.cloudflare.com/sign-up). **You do not need to edit any files, create an API
-token or set up a database yourself.**
+### 1. Create your repository
 
-Do steps 1 to 3, then choose **Option A** (GitHub Copilot guides you) or **Option B** (by hand).
+1. On GitHub, choose **Use this template** → **Create a new repository**. If that option is not
+   available, fork the repository.
+2. Choose a repository name and create it.
+3. Open your new repository and confirm its page shows your GitHub account or organization.
 
-### Step 1: Make your own repository
+### 2. Prepare Cloudflare
 
-1. At the top of this repository on GitHub, click **Use this template** → **Create a new repository**.
-   (If there is no such button, click **Fork**.)
-2. Give it a name and click **Create repository**.
+1. [Create a Cloudflare account](https://dash.cloudflare.com/sign-up), if you do not already have
+   one.
+2. Confirm the email address using Cloudflare's confirmation message.
+3. In the Cloudflare dashboard, open **Workers & Pages**. If prompted, choose a `workers.dev`
+   subdomain for your account.
 
-✅ The page address now starts with **your** GitHub username.
+### 3. Open a Codespace
 
-### Step 2: Set up Cloudflare
+In your repository, select **Code** → **Codespaces** → **Create codespace on main**. Wait for the
+editor and terminal to finish loading.
 
-1. Sign up at [dash.cloudflare.com](https://dash.cloudflare.com/sign-up).
-2. Open the email from Cloudflare and **click the link to confirm your address**. Deploying fails without this.
-3. In the dashboard, click **Workers & Pages**. If it asks for a `workers.dev` subdomain, choose one.
-   It becomes part of your app's address.
+### 4. Deploy the app
 
-### Step 3: Open a Codespace
+**Recommended: use the deployment skill.** Open Copilot Chat in Agent mode and run
+`/deploy-to-cloudflare`. Follow its prompts; it will stop when you need to complete a step in the
+Cloudflare dashboard. If the command is not offered, ask Copilot to read
+`.github/skills/deploy-to-cloudflare/SKILL.md` and follow it.
 
-In **your** repository, click **Code** → **Codespaces** → **Create codespace on main**. Wait until
-the editor and its terminal appear.
-
-### Option A: Let GitHub Copilot do it (recommended)
-
-1. Open **Copilot Chat** (the chat icon at the top of the editor) and choose **Agent** mode.
-2. Type `/deploy-to-cloudflare` and press Enter.
-3. When Copilot asks to run a command, read it and click **Allow**.
-4. Follow what it tells you. It stops when you need to click something in your browser.
-
-Copilot follows [the deploy skill](.github/skills/deploy-to-cloudflare/SKILL.md). If `/deploy-to-cloudflare`
-is not offered, type: *"Read .github/skills/deploy-to-cloudflare/SKILL.md and follow it."*
-
-### Option B: Do it yourself
-
-#### Step 4: Sign in to Cloudflare
-
-In the Codespace terminal, run:
+**Or deploy from the terminal:**
 
 ```sh
 npm install
 npx wrangler login --device --browser=false
-```
-
-Open the web address it shows, enter the code, and click **Allow**. You have 5 minutes.
-
-✅ The terminal says `Successfully logged in`.
-
-#### Step 5: Deploy
-
-```sh
 npm run deploy
 ```
 
-This creates your database and its tables, creates a secret called `PIN_PEPPER`, and publishes the app.
+Open the address printed by Wrangler. The first deployment creates the `jarvis-home` D1 database,
+applies the SQL migrations, creates the `PIN_PEPPER` secret once and deploys the Worker with its
+static app files. Later deploys apply new migrations before publishing. The deployment script does
+not replace an existing `PIN_PEPPER`.
 
-✅ Near the end you see your address, like `https://jarvis-the-helper.your-subdomain.workers.dev`.
-Open it and create an account. A brand-new address can take a few minutes to start working.
+Create an account on your new app to check it. Usernames are 3–10 letters, numbers or underscores;
+choose and keep your four-digit PIN safe because it cannot be reset.
 
-#### Step 6: Deploy automatically when you push
+### 5. Enable automatic deployment
 
-**A. Connect your repository** (in the Cloudflare dashboard)
-
-1. Go to **Workers & Pages** → **jarvis-the-helper** → **Settings** → **Build** → **Connect**.
-2. Choose GitHub, allow Cloudflare to see your repository, and select it.
-3. Use these settings, then save:
+In Cloudflare, connect your Worker to the GitHub repository under the Worker **Settings** → **Build**
+settings. Choose GitHub and your repository, then set:
 
 | Setting | Value |
 | --- | --- |
-| Git branch | `main` |
-| Build command | leave empty |
-| **Deploy command** | **`npm run deploy`** (replace `npx wrangler deploy`; note it is `npm`, not `npx`) |
+| Production branch | `main` |
+| Build command | Leave empty |
+| Deploy command | `npm run deploy` |
 | Root directory | `/` |
-| Builds for non-production branches | off |
+| Builds for non-production branches | Off |
 
-You do not need to add any build variables or secrets.
+Cloudflare Workers Builds supplies the build token. Make sure that token has **Account → D1 → Edit**
+permission so the deployment can apply migrations. Do not paste credentials into source files,
+commits or chat.
 
-**B. Let the build use your database** (without this, builds fail)
+To confirm automatic deployment, make a small visible change, commit and push it to `main`, and
+check the Worker deployment history. Reload your app and confirm the change is live. A successful
+local deployment does not by itself prove that automatic builds are configured.
 
-1. On the same **Build** settings, note the name of the **API token**.
-2. Click your profile icon → **My Profile** → **API Tokens**.
-3. Find that token, click **⋯** → **Edit**.
-4. Under **Permissions**, click **+ Add more** and choose **Account** → **D1** → **Edit**.
-5. Click **Continue to summary** → **Update token**.
+### Troubleshooting deployment
 
-#### Step 7: Check it works
-
-1. In `public/styles.css`, change the colour after `--primary:` to `#6a1b9a` and save.
-2. In the terminal, run:
-
-```sh
-git add public/styles.css
-git commit -m "Change the button colour"
-git push
-```
-
-3. In Cloudflare, open **jarvis-the-helper** → **Deployments** → **View build history**.
-
-✅ The newest build succeeds, and after reloading your app the buttons are purple.
-
-### If something goes wrong
-
-To see why a build failed, open it in **View build history** and read the last lines of its log.
-You can also paste those lines into Copilot Chat.
-
-| What you see | What to do |
+| Message or symptom | What to check |
 | --- | --- |
-| `You are not signed in`, or `set a CLOUDFLARE_API_TOKEN` | Do Step 4 again. You do not need a token. |
-| `verify your email` | Click the link in Cloudflare's email, then deploy again. |
-| `workers.dev subdomain` | Choose one in **Workers & Pages**, then deploy again. |
-| The sign-in code expired | Run `npx wrangler login --device --browser=false` again. |
-| `More than one account` | Run `export CLOUDFLARE_ACCOUNT_ID=your-account-id` (shown in **Workers & Pages**), then deploy again. |
-| `could not determine executable to run` | The deploy command says `npx run deploy`. Change it to `npm run deploy`. |
-| `Authentication error` or `not authorized` in a build | Do Step 6B, on the token named in your build settings. |
-| `required secrets have not been set` | The deploy command is not `npm run deploy`. |
-| The Worker name does not match | Connect the repository to the Worker named `jarvis-the-helper`. |
-| `requires at least Node.js` | Use a Codespace. In a build, remove any `NODE_VERSION` build variable. |
+| Not signed in to Cloudflare | Run `npx wrangler login --device --browser=false` in the Codespace. |
+| Email verification required | Confirm your email in Cloudflare, then retry. |
+| Workers Builds cannot access D1 | Add **Account → D1 → Edit** to the token configured for that build. |
+| More than one Cloudflare account | Set `CLOUDFLARE_ACCOUNT_ID` to the intended account ID in the terminal or build environment. |
+| Worker name mismatch | Connect the repository to the Worker named `jarvis-the-helper`. |
+| Missing `PIN_PEPPER` after accounts exist | Stop and preserve the existing secret. Replacing it prevents current users from logging in. |
 
-If automatic builds still fail, `npm run deploy` in your Codespace always updates your app by hand.
+Cloudflare may adjust dashboard labels. If a build fails, open the failed build's log in the
+Cloudflare dashboard and review the last error before changing settings.
 
-### About `PIN_PEPPER`
+### Protect the `PIN_PEPPER` secret
 
-It is a secret that every PIN is checked against. `npm run deploy` creates it once and then leaves it
-alone. **Do not change or delete it**, or nobody can log in. If it is lost after accounts exist, the
-deploy stops and says so. You can set a new one with
-`openssl rand -hex 32 | npx wrangler secret put PIN_PEPPER`, but existing PINs will no longer work.
+`PIN_PEPPER` is needed to verify account PINs. The deployment script generates it on the first
+deployment and leaves it unchanged on later deployments. Keep the secret in Cloudflare; do not
+commit it or casually change or delete it. If it is lost after accounts have been created, those
+accounts cannot authenticate with their existing PINs.
 
-### When you are finished
+### Remove your deployment
 
-`npx wrangler logout` removes the Codespace's access to your Cloudflare account.
-
-To delete your app and **all its data**:
+Deleting the Worker and its D1 database permanently deletes the app and its account data. Only do
+this when you intentionally want to erase your deployment. Wrangler's commands are:
 
 ```sh
 npx wrangler delete
 npx wrangler d1 delete jarvis-home
 ```
 
-## Install it on your phone
+## Local development
 
-- **Android (Chrome):** open your app's address, then menu ⋮ → **Install app** (or **Add to Home screen**).
-- **iPhone (Safari):** open your app's address, then **Share** → **Add to Home Screen**.
-
-A forgotten PIN cannot be recovered: there is no email or phone number to reset it with.
-
-## How it is built
-
-| Part | What it is |
-| --- | --- |
-| `src/` | The Cloudflare Worker: accounts, API routing and shared helpers |
-| `public/` | The app itself (plain HTML, CSS and JavaScript), served as Static Assets |
-| `public/features/` | One folder per feature, plus `config.js`, the list of enabled features |
-| `migrations/` | SQL files that create the D1 database tables |
-| `scripts/deploy.js` | What `npm run deploy` does |
-| `tests/` | Playwright tests |
-
-## Set up for development
-
-You need Node.js 22.19 or newer (a Codespace has it).
+The project uses Node.js 22.19 or newer, Wrangler, Cloudflare Workers with Static Assets, and D1.
+The front end is plain HTML, CSS and JavaScript ES modules; there is no UI framework.
 
 ```sh
 npm install
 npx playwright install --with-deps chromium webkit
-npm run dev        # http://localhost:8787
+npm run dev
 ```
 
-`npm run dev` creates `.dev.vars` (a random local `PIN_PEPPER`, never committed) and applies the
-database migrations to a local copy. Restart it after adding a migration.
+Open <http://localhost:8787>. `npm run dev` creates a random local `PIN_PEPPER` in `.dev.vars` if
+needed, applies migrations to the local D1 database and starts Wrangler. `.dev.vars` is local and
+must not be committed. Restart the dev server after adding a migration.
 
-## Testing
+## Tests
+
+Run the local Playwright suite with:
 
 ```sh
-npm test                                                             # against a local copy
-LIVE_URL=https://jarvis-the-helper.your-subdomain.workers.dev npm run test:live   # against your live app
+npm test
 ```
 
-The live tests run on Android and iPhone profiles. They only create accounts named `test_<timestamp>`
-and delete them afterwards. Screenshots of every screen are saved in `screenshots/`. The per-IP rate
-limits are only tested locally, because testing them live would block your own connection. The site
-allows 30 registrations per hour and 30 failed log-ins per 15 minutes from one address, so **leave an
-hour between full live runs**, or they may fail with "Too many attempts". Server-only tests (tagged
-`@api`) run on the Android profile only.
+To test your deployed copy, set `LIVE_URL` to your own HTTPS Worker address:
 
-## Changing features
+```sh
+LIVE_URL=https://your-worker.your-subdomain.workers.dev npm run test:live
+```
 
-Each feature is a folder in `public/features/` with three files:
+The live suite uses Android and iPhone browser profiles; server-only API tests run once. Tests use
+disposable `test_<timestamp>` accounts and save UI screenshots in `screenshots/`. Per-IP rate limits
+are tested locally rather than against the live service. The app allows 30 login attempts per
+15 minutes and 30 registration attempts per hour from one IP address, so repeated live runs may
+need to wait for the applicable limit window.
 
-- `screen.js`: its screen, plus the label and icon for the bottom button
-- `card.js`: its summary card on the Home screen
-- `routes.js`: its API (runs on the server and is never sent to the phone)
+Never point live tests at another person's deployment or use a real account. Review screenshots and
+test output before considering a change complete.
 
-The file `public/features/config.js` lists the features that are switched on. The bottom buttons, the
-API and the Home cards are all built from that list, in that order.
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | Worker request handling, authentication and shared server helpers |
+| `public/` | Browser app, styles, icons, manifest, background assets and service worker |
+| `public/features/` | Feature screens, Home summary cards and feature API routes |
+| `public/features/config.js` | The single list of enabled features |
+| `migrations/` | Numbered SQL migrations for Cloudflare D1 |
+| `scripts/deploy.js` | Creates the database if needed, applies migrations, sets the initial secret and deploys |
+| `tests/` | Playwright account, feature, UI, security and PWA tests |
+
+## Add, disable or remove a feature
+
+Each feature has a folder in `public/features/<feature-id>/` containing:
+
+- `screen.js` — the feature screen and its navigation label/icon
+- `card.js` — the Home summary card
+- `routes.js` — the feature's server-side API routes
+
+`public/features/config.js` lists the enabled feature IDs. The app builds its navigation, API
+routes, and Home summary cards from that list.
 
 ### Disable a feature
 
-Delete its name from the list in `config.js`, then commit and push. It disappears from the app.
-**Nothing is deleted from the database**: put the name back and the data is there again.
+Remove its ID from `public/features/config.js` and deploy. The feature disappears from the UI and
+API, but its database data and migration remain. Add the ID back to re-enable it.
 
 ### Add a feature
 
-1. Copy the `tasks` folder to a new folder, for example `public/features/bills/`, and change the three
-   files to suit. In `routes.js`, name your new table and list its fields.
-2. Add a new SQL file in `migrations/` with the next number, for example `0006_bills.sql`. Copy
-   `0004_tasks.sql`, and keep the `user_id ... ON DELETE CASCADE` line so that deleting an account also
-   deletes this data.
-3. Add `'bills'` to the list in `config.js`.
-4. Run `npm run dev`, try it, then commit and push.
-
-The bottom bar has room for Home and about five or six features.
+1. Copy an existing feature folder, such as `public/features/tasks/`, and update its screen, card and
+   routes for your new feature.
+2. Add a new, sequentially numbered migration in `migrations/` for its table. Include a `user_id`
+   foreign key with `ON DELETE CASCADE` so account deletion removes that user's feature data.
+3. Add the new feature ID to `public/features/config.js`.
+4. Update tests that cover enabled features, then run `npm test`.
+5. Deploy with `npm run deploy`; it applies migrations before deploying.
 
 ### Remove a feature
 
-Delete its name from `config.js` and delete its folder. Leave its file in `migrations/` and its data
-in the database.
+Remove its ID from `public/features/config.js` to hide it. You may then remove its feature folder,
+but keep already-deployed migrations and database tables so existing data is not destroyed. A
+future migration must not wipe user data.
 
-After adding, removing or disabling a feature, update the tests that expect the four current ones.
+## Data and account safety
 
-### Database rules
+- A PIN is stored as an HMAC-SHA-256 hash with a per-user salt and the server-side `PIN_PEPPER`.
+- Five wrong PIN attempts lock the account for 15 minutes. Login and registration requests are also
+  rate-limited by IP address.
+- Session cookies are random, HttpOnly, Secure and SameSite=Strict; sessions last 30 days.
+- Feature database queries are scoped to the signed-in user. Deleting an account cascades to its
+  feature data.
+- The service worker caches app files and the still background image only. It never caches API
+  responses. The background video and data operations need a network connection.
+- A four-digit PIN is not suitable for highly sensitive information.
 
-Migrations only ever add things. Never edit a migration that has been deployed, and never write one
-that drops or empties a table. To change something, add a new numbered file.
-
-## Security in brief
-
-- PINs are stored only as HMAC-SHA-256 hashes with a per-user salt and the `PIN_PEPPER` secret.
-- Five wrong PINs lock an account for 15 minutes; each IP address is also rate limited.
-- Sessions are random tokens in `HttpOnly`, `Secure`, `SameSite=Strict` cookies, lasting 30 days.
-- Every database query is limited to the signed-in user.
-- A 4-digit PIN is short. Do not store anything here that would be harmful if someone guessed it.
+For a plain-language overview and live demo, see [README](README.md).

@@ -5,140 +5,145 @@ description: Launch this app (JARVIS the Helper) on the user's own Cloudflare ac
 
 # Deploy JARVIS the Helper to Cloudflare
 
-You are helping a student put **their own copy** of this app online, probably for the first time.
-Do the steps in order. Run every command yourself. Stop only where a step says **ASK THE STUDENT**.
-Explain each step in one or two plain sentences, and confirm each check passed before moving on.
+Help a student deploy their own copy of this app, usually for the first time. Work through the steps
+in order, run commands yourself, and confirm each check before continuing. Explain each step in plain
+language. Stop only when the student needs to do something in their browser or make a decision.
 
-The student does not need to edit any file, create any API token, or create the database by hand.
+## Safety rules
 
-## Rules
-
-- Never ask for a password or API token in the chat, and never print secrets.
-- Never change app code, `wrangler.jsonc` or a migration to make a deploy work.
-- Never add a `database_id` to `wrangler.jsonc`: the database is found by name in the student's account.
+- Never ask for a password or API token in chat, and never print secrets.
+- Never change app code, `wrangler.jsonc` or a migration just to make a deployment work.
+- Never add a `database_id` to `wrangler.jsonc`; the database is found by name in the student's
+  Cloudflare account.
 - Never set, change or delete `PIN_PEPPER`. `npm run deploy` creates it once.
-- Never run `wrangler delete` or `wrangler d1 delete` unless the student asks to remove their app.
-- Never use wrangler's `--temporary` option.
-- Deploy only with `npm run deploy`, never `npx wrangler deploy`.
+- Never run `wrangler delete` or `wrangler d1 delete` unless the student explicitly asks to remove
+  their app and data.
+- Never use Wrangler's `--temporary` option.
+- Deploy with `npm run deploy`, not `npx wrangler deploy`.
+- Use only the student's own repository and Cloudflare account. Do not deploy the template over the
+  repository owner's live app.
 
-## Step 0: Check where you are
+## Step 0: Check the repository
 
 ```sh
 node -v
 gh repo view --json nameWithOwner,viewerPermission
 ```
 
-- Node must be **22.19 or newer**. A Codespace already has this.
-- `viewerPermission` must be `ADMIN` or `WRITE`. If not, they opened someone else's repository.
-  **ASK THE STUDENT** to click **Use this template** → **Create a new repository**, then open a
-  Codespace in their new repository. Stop here until they do.
+Node must be **22.19 or newer**. `viewerPermission` must be `ADMIN` or `WRITE`. If the student is in
+someone else's repository, ask them to use **Use this template** → **Create a new repository** and
+open a Codespace in their new repository. Stop until they have done that.
 
-## Step 1: Cloudflare account
+## Step 1: Check Cloudflare setup
 
-**ASK THE STUDENT** to confirm all three, and give them these steps if not:
+Ask the student to confirm:
 
-1. They have a Cloudflare account ([sign up](https://dash.cloudflare.com/sign-up), free).
-2. They clicked the link in Cloudflare's email to **confirm their email address**.
-3. In the dashboard they opened **Workers & Pages** and, if asked, chose a `workers.dev` subdomain.
+1. They have a Cloudflare account. If not, direct them to
+   [Cloudflare sign-up](https://dash.cloudflare.com/sign-up).
+2. They confirmed their email address using Cloudflare's confirmation message.
+3. They opened **Workers & Pages** and chose a `workers.dev` subdomain if Cloudflare prompted them.
 
-## Step 2: Install
+Wait for confirmation before proceeding.
+
+## Step 2: Install dependencies
 
 ```sh
 npm install
 ```
 
-It must end without `npm error`. Warnings are fine.
+Continue if the command completes without an npm error; warnings alone are not a blocker.
 
-## Step 3: Sign in
+## Step 3: Sign in to Cloudflare
+
+Run:
 
 ```sh
 npx wrangler whoami
 ```
 
-If it shows their email address, ask them to confirm it is the right account, then go to Step 4.
-
-Otherwise run this in a terminal you can read while it is still running (it waits for the student):
+If it shows the intended account, confirm with the student and continue. Otherwise run this command
+in a terminal that remains visible:
 
 ```sh
 npx wrangler login --device --browser=false
 ```
 
-It prints a web address and a short code. **ASK THE STUDENT**, quoting both exactly:
+Ask the student to open the printed address, enter the displayed code, sign in if prompted and select
+**Allow**. The code expires after five minutes. Wait for `Successfully logged in`, then run
+`npx wrangler whoami` again.
 
-1. Open the address.
-2. Enter the code.
-3. Sign in if asked, then click **Allow**.
+If more than one Cloudflare account is listed, ask which account to use. Set
+`CLOUDFLARE_ACCOUNT_ID` to that account's ID in the same terminal before deployment.
 
-The code lasts 5 minutes. Wait for `Successfully logged in`, then run `npx wrangler whoami` to confirm.
-If the code expired, run the login command again.
-
-If `whoami` lists more than one account, ask which one, then use
-`export CLOUDFLARE_ACCOUNT_ID=<its id>` in the same terminal as Step 4.
-
-## Step 4: Deploy
+## Step 4: First deployment
 
 ```sh
 npm run deploy
 ```
 
-This takes a minute or two. It creates the database (first time only), applies migrations, creates
-`PIN_PEPPER` (first time only) and publishes the app.
+The script creates the `jarvis-home` D1 database if needed, applies migrations, sets `PIN_PEPPER`
+once and deploys the Worker. It is safe to retry after fixing a deployment error.
 
-- If it asks to register a `workers.dev` subdomain, ask the student what name they want.
-- **Success** looks like a line with `https://jarvis-the-helper.<subdomain>.workers.dev` followed by
-  `Current Version ID`. Save that address; it is referred to below as `APP_URL`.
-- **Failure** ends with `Deploy stopped`. Read the lines above it and use the table at the bottom.
-  It is safe to run `npm run deploy` again after fixing the problem.
+Success includes a URL like
+`https://jarvis-the-helper.<subdomain>.workers.dev` and a `Current Version ID`. Save the exact URL
+as `APP_URL`. If Cloudflare asks the student to choose a `workers.dev` subdomain, ask what name they
+want and wait for them to finish.
 
-## Step 5: Check the app is up
+If deployment fails, read the error above `Deploy stopped` and follow the troubleshooting table
+below. Do not replace an existing `PIN_PEPPER`.
+
+## Step 5: Check the app
+
+Set `APP_URL` to the URL from Step 4 in the same terminal, then run:
 
 ```sh
-curl -s APP_URL/api/account
+export APP_URL=https://jarvis-the-helper.<subdomain>.workers.dev
+curl -sS "${APP_URL}/api/account"
 ```
 
-It must print `{"user":null}`. A brand-new `workers.dev` address can take a few minutes to start
-working, so if it fails, retry every 30 seconds for up to 5 minutes before treating it as an error.
+It should return `{"user":null}`. A new `workers.dev` address may take a few minutes to respond; if
+needed, retry every 30 seconds for up to five minutes.
 
-Give the student the address and tell them:
+Give the student their app URL. Explain that they can create an account with a username and
+four-digit PIN, and that a forgotten PIN cannot be recovered. To install, use **Install app** in
+Android Chrome or **Share** → **Add to Home Screen** in iPhone Safari.
 
-- Open it and create an account with a username and a 4-digit PIN. A forgotten PIN cannot be recovered.
-- Android (Chrome): menu ⋮ → **Install app**. iPhone (Safari): **Share** → **Add to Home Screen**.
+## Step 6: Enable automatic deployment
 
-## Step 6: Turn on automatic deployment
+Only the student can connect the repository in their Cloudflare dashboard. Ask them to complete
+these steps and wait for confirmation.
 
-Only the student can do this, in the Cloudflare dashboard. **ASK THE STUDENT** to follow these steps.
-Give them all of them, exactly, and wait until they say they are done.
+### A. Connect the repository
 
-**A. Connect the repository**
-
-1. Open [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **jarvis-the-helper**.
-2. Open **Settings**, find **Build**, and click **Connect**.
-3. Choose GitHub, allow Cloudflare to access the repository if asked, and select their repository.
-4. Set these values, then save:
-   - Git branch: `main`
-   - Build command: **empty**
-   - Deploy command: **`npm run deploy`** (replace the suggested `npx wrangler deploy`;
-     it is `npm`, not `npx`)
+1. Open Cloudflare **Workers & Pages** and select the `jarvis-the-helper` Worker.
+2. Open **Settings** → **Build** → **Connect**.
+3. Choose GitHub, allow repository access if prompted, and select the student's repository.
+4. Configure and save:
+   - Production branch: `main`
+   - Build command: empty
+   - Deploy command: `npm run deploy` (replace the suggested `npx wrangler deploy`)
    - Root directory: `/`
-   - Builds for non-production branches: **off**
+   - Builds for non-production branches: off
 
-**B. Allow the build to use the database** (without this the build fails)
+### B. Allow the build to apply D1 migrations
 
-1. On the same Build settings, note the name of the **API token**.
-2. Click the profile icon (top right) → **My Profile** → **API Tokens**.
-3. Find that token → **⋯** → **Edit**.
-4. Under **Permissions**, click **+ Add more**: **Account** → **D1** → **Edit**.
-5. **Continue to summary** → **Update token**.
+1. In the same Build settings, note which API token the build uses.
+2. Open the Cloudflare profile menu → **My Profile** → **API Tokens**.
+3. Edit the token used by the build.
+4. Add **Account** → **D1** → **Edit** permission.
+5. Continue to the summary and update the token.
 
-No build variables or secrets are needed. If a build already failed before B was done, that is expected.
+The account ID and token must remain in Cloudflare's build environment; never put them in the
+repository. If the dashboard labels differ, ask the student to find the token associated with that
+Worker build and grant the D1 permission required for migrations.
 
-## Step 7: Prove that a push deploys
+## Step 7: Verify a push deploys
 
-**ASK THE STUDENT** whether you may make a small visible change and push it, for example a new button
-colour. If they agree:
+Ask the student whether you may make and push a small visible change. Do not change or push files
+without their approval. If they agree:
 
-1. Change the value of `--primary` in `public/styles.css` to another dark colour such as `#6a1b9a`.
-2. Commit and push:
+1. Make a small visible change, such as adjusting the `--primary` color in `public/styles.css`.
+2. Commit and push it to `main`:
 
    ```sh
    git add public/styles.css
@@ -146,40 +151,41 @@ colour. If they agree:
    git push
    ```
 
-3. Check the build every 30 seconds until it is `completed` (usually 1 to 3 minutes):
+3. Check the commit's check runs every 30 seconds for up to three minutes:
 
    ```sh
    gh api "repos/{owner}/{repo}/commits/$(git rev-parse HEAD)/check-runs" --jq '.check_runs[] | "\(.name): \(.status) \(.conclusion)"'
    ```
 
-4. On `success`, confirm with `curl -s APP_URL/styles.css | grep -- "--primary:"`, then ask the student
-   to reload the app.
+4. When a check succeeds, confirm the changed asset is served by `APP_URL` and ask the student to
+   reload the app.
 
-If no check appears after 3 minutes, the repository is not connected: repeat Step 6A.
+If no check appears after three minutes, the repository may not be connected; re-check Step 6A. Do
+not say automatic deployment works unless the push deployment has succeeded.
 
-## If something fails
+## Troubleshooting
 
-For a failed **build**, you cannot read its log yourself. **ASK THE STUDENT** to open
-**Workers & Pages** → **jarvis-the-helper** → **Deployments** → **View build history**, open the failed
-build and paste its last 20 lines.
+If a build fails, ask the student to open **Workers & Pages** → `jarvis-the-helper` →
+**Deployments** → **View build history**, open the failed build and share the last 20 log lines.
+Never ask them to share secrets.
 
-| Message | Cause and fix |
+| Message | What to do |
 | --- | --- |
-| `You are not signed in`, or `set a CLOUDFLARE_API_TOKEN` | Do Step 3. Do not create a token. |
-| `verify your email` (code 10034) | They must click the link in Cloudflare's email, then deploy again. |
-| `workers.dev subdomain` (code 10063) | Choose one in **Workers & Pages**, then deploy again. |
-| `More than one account` | `export CLOUDFLARE_ACCOUNT_ID=<id>`, then deploy again. |
-| `could not determine executable to run` | Deploy command is `npx run deploy`. It must be `npm run deploy`. |
-| `Authentication error` or `not authorized` in a build | Do Step 6B. Check it is the token named in the build settings. |
-| `required secrets have not been set` | The deploy command is not `npm run deploy`. |
-| `name ... must match the name of your Worker` | The Worker must be called `jarvis-the-helper`. Connect the repository to that Worker. |
-| `requires at least Node.js` | Use a Codespace. In a build, remove any `NODE_VERSION` build variable. |
-| `PIN_PEPPER is missing but accounts already exist` | Stop. Explain the "About PIN_PEPPER" section of the README and let them decide. |
+| `You are not signed in` or `set a CLOUDFLARE_API_TOKEN` | Repeat Step 3. Do not create a token for the student. |
+| `verify your email` (code 10034) | Have the student confirm their Cloudflare email, then retry. |
+| `workers.dev subdomain` (code 10063) | Have the student choose a subdomain under **Workers & Pages**, then retry. |
+| `More than one account` | Set `CLOUDFLARE_ACCOUNT_ID` to the intended account ID, then retry. |
+| `could not determine executable to run` | The deploy command is wrong; set it to `npm run deploy`. |
+| `Authentication error` or `not authorized` in a build | Repeat Step 6B for the build's configured token. |
+| `required secrets have not been set` | Confirm the deploy command is `npm run deploy`. |
+| Worker name mismatch | Connect the repository to the `jarvis-the-helper` Worker. |
+| Node.js version error | Use a Codespace with Node.js 22.19 or newer. |
+| `PIN_PEPPER is missing but accounts already exist` | Stop. Do not set a replacement secret; explain the risk in [Developer Notes](../../../Developer_Notes.md). |
 
-If the build still fails after these, run `npm run deploy` in the Codespace so their app is up to date,
-and tell them automatic deployment is not working yet. Never say it works unless Step 7 succeeded.
+If automatic builds still fail after these checks, run `npm run deploy` from the student's Codespace
+to update their app, and clearly state that automatic deployment is not verified.
 
 ## Finish
 
-Report: the app address, whether Step 7 succeeded, and anything not done. Then offer to run
-`npx wrangler logout`, which removes this Codespace's access to their Cloudflare account.
+Report the app URL, whether the push deployment succeeded, and anything that could not be verified.
+Offer to run `npx wrangler logout`, which removes this Codespace's access to the Cloudflare account.
