@@ -50,6 +50,18 @@ both text and colour status labels: **Expired**, **Expires within 30 days** or *
 
 <img src="docs/app-images/medicine.png" alt="Medicine cabinet with expiry status labels" width="270">
 
+## Live video wallpaper
+
+The app has a looping video wallpaper behind its screens, with controls to pause or play it and
+turn the sound on or off. It starts muted and respects your device's reduced-motion preference.
+If the video cannot load, the app shows a still background image instead. The video is not cached
+for offline use.
+
+<a href="public/Background_Video.mp4"><img src="docs/app-images/background-video.png" alt="A frame from the video wallpaper showing a person and cat overlooking the sea" width="270"></a>
+
+[Open or download the wallpaper video](public/Background_Video.mp4), or
+[try it in the live app](https://jarvis-the-helper.hashim-hilal-0eb.workers.dev/).
+
 ## Accounts and privacy
 
 Create an account with a username and four-digit PIN; no email address or phone number is needed.
@@ -70,8 +82,7 @@ harmful if someone guessed it.
 
 The app shell and background image are available offline, and the app explains when the network is
 unavailable. Household data and changes still require a network connection; API responses are never
-cached. A background video plays when available, with sound and playback controls. It respects the
-device's reduced-motion preference and falls back to the still image if the video cannot load.
+cached.
 
 The screenshots show fictional example data.
 
